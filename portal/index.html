@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Portal al Jurásico</title>
+<meta name="theme-color" content="#000">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.163.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.163.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="portal.css">
+</head><body>
+<div id="start">
+  <div class="bg"></div>
+  <div class="card">
+    <h1>🚪 Portal al Jurásico</h1>
+    <p class="lead">Viaja 66 millones de años al pasado: dinosaurios a tu alrededor… ¡y la caída del meteorito!</p>
+    <div id="load"><div id="bar"></div></div><p id="loadT">Cargando el mundo jurásico…</p>
+    <div id="modes" class="hide">
+      <button id="mPortal" class="big">🚪 Puerta mágica<small>Con la cámara: aparece una puerta en tu casa. ¡Camina y entra!</small></button>
+      <button id="mPhone" class="big">📱 Mira a tu alrededor<small>Mueve el teléfono para ver todo el mundo jurásico</small></button>
+      <button id="mCard" class="big">🥽 Gafas de cartón<small>Pon el teléfono acostado dentro de las gafas</small></button>
+      <button id="mVR" class="big hide">🎮 Gafas de realidad virtual<small>Meta Quest y otras gafas VR</small></button>
+    </div>
+    <p id="sNote"></p>
+    <p class="tip">🔊 Sube el volumen. Mejor con audífonos.</p>
+  </div>
+</div>
+<div id="ui" class="hide">
+  <div id="sub"></div>
+  <div id="guide" class="hide"><span id="gI"></span><span id="gT"></span></div>
+  <button id="enter" class="hide">🚪 Entrar ahora</button>
+  <button id="exit">✕</button>
+  <button id="skip" class="hide">☄️ Ver el meteorito</button>
+</div>
+<div id="rotate" class="hide"><div>📱↻<br>Pon el teléfono acostado<br><small>y colócalo dentro de las gafas</small></div></div>
+<div id="divider" class="hide"></div>
+<div id="end" class="hide"><div class="card">
+  <h2>🦖 → 🐦</h2><p id="endT">Los dinosaurios desaparecieron hace 66 millones de años… pero sus nietos siguen aquí: ¡las aves!</p>
+  <button id="again" class="big">🔁 Volver a viajar</button>
+  <a class="big alink" href="../">📖 Volver al libro</a>
+</div></div>
+<script type="module" src="portal.js"></script>
+</body></html>
