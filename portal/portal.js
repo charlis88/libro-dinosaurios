@@ -14,13 +14,16 @@ const T = window.PORTAL_TEXT || {
     'Algo brilla en el cielo… ¡Mira hacia las montañas!',
     '¡Es un meteorito gigante! Viene directo hacia la Tierra.',
     '¡El meteorito chocó! Fue tan fuerte que la tierra tembló en todo el planeta.',
-    'Así terminó la época de los dinosaurios… Pero no todos desaparecieron: ¡las aves de hoy son sus nietos!'],
+    'Así terminó la época de los dinosaurios… Pero no todos desaparecieron: ¡las aves de hoy son sus nietos!',
+    '¡Vamos al espacio para verlo de cerca!', 'Es un asteroide enorme, ¡más grande que una montaña! Y viene directo hacia la Tierra.',
+    'Está entrando en la atmósfera… ¡y se convierte en una gigantesca bola de fuego!', '¡Chocó en la península de Yucatán, en México! Fue una explosión millones de veces más fuerte que un volcán.',
+    'Ahora volvamos con los dinosaurios… ¡Agárrate fuerte!'],
   look: '¡Mira hacia allá!', loading: 'Cargando el mundo jurásico…', ready: '¡Listo! Elige cómo quieres viajar:',
   inApp: '⚠️ Copia el enlace y ábrelo en Chrome (o Safari en iPhone) para usar la cámara y el movimiento.',
   floor: 'Mueve el teléfono despacio, mirando el piso', tapFloor: '¡Listo! Toca el piso donde quieres la puerta',
   walkIn: '¡Camina y entra por la puerta! (o toca «Entrar ahora»)', camLoading: '⏳ Abriendo la cámara… (la primera vez tarda un poco)',
   camFail: '❌ No se pudo abrir la cámara. Prueba «Mira a tu alrededor».', gyroFail: 'Arrastra con el dedo para mirar alrededor.',
-  vrFail: '❌ No se pudieron abrir las gafas VR.', voice: 'voz/',
+  vrFail: '❌ No se pudieron abrir las gafas VR.', voice: 'voz/', turn: 'Gira el teléfono para verlo más grande',
 };
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -242,8 +245,9 @@ const metPath = t => { // t 0..1 : from high in the sky to behind the volcano
   const u = U_MET + .11 * (1 - t), el = THREE.MathUtils.lerp(.78, -.012, t); return dirU(u, el).multiplyScalar(MET.R) };
 const ease = t => t * t * (3 - 2 * t);
 function meteorStep(dt) {
-  if (!MET.on) return; MET.t += dt; const t = MET.t;
-  const FALL = 10.5;
+  spaceStep(dt);
+  if (!MET.on || SPACE.on) return; MET.t += dt; const t = MET.t;
+  const FALL = 12;
   if (t < FALL) {   // the meteor crosses the sky, growing brighter
     MET.g.visible = true; const k = Math.pow(t / FALL, 1.9); const p = metPath(k); const sz = 10 + 40 * k;
     MET.head.position.copy(p); MET.head.scale.setScalar(sz); MET.halo.position.copy(p); MET.halo.scale.setScalar(sz * (3.2 + Math.sin(t * 30) * .2));
@@ -275,9 +279,58 @@ function meteorStep(dt) {
 }
 let shake = 0;
 function impact() {
-  play('boom', {vol: 1}); setTimeout(() => say(7), 2600);
+  play('boom', {vol: 1}); setTimeout(() => say(7), 2600);  // (the impact seen from the ground, after the view from space)
   const from = dirU(U_MET).multiplyScalar(500); DINOS.forEach(d => d.flee(from));
   try { navigator.vibrate && navigator.vibrate([400, 100, 300, 100, 600]) } catch (e) {}
+}
+
+// ---------- the view from space: AI video on a giant curved screen, among the stars ----------
+const SPACE = {on: false, g: new THREE.Group(), t: 0, fade: 0};
+const vid = document.createElement('video'); vid.src = 'espacio.mp4'; vid.muted = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.setAttribute('webkit-playsinline', ''); vid.crossOrigin = 'anonymous'; vid.preload = 'auto';
+let vidUnlocked = false;
+function unlockVideo() { if (vidUnlocked) return; vidUnlocked = true; try { const p = vid.play(); p && p.then(() => { vid.pause(); vid.currentTime = 0 }).catch(() => {}) } catch (e) {} }
+function buildSpace(texs) {
+  const stars = new THREE.Mesh(new THREE.SphereGeometry(400, 48, 24), new THREE.MeshBasicMaterial({map: texs.stars, side: THREE.BackSide, depthWrite: false, toneMapped: false, fog: false}));
+  stars.renderOrder = -6; SPACE.g.add(stars); SPACE.stars = stars;
+  const vt = new THREE.VideoTexture(vid); vt.colorSpace = THREE.SRGBColorSpace;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 144; const x = c.getContext('2d'); const id = x.createImageData(256, 144);   // soft edges that melt into the stars
+  const sm = (e0, e1, v) => { const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t) };
+  for (let j = 0; j < 144; j++) for (let i = 0; i < 256; i++) { const u = i / 255, v = j / 143; const a = sm(0, .1, Math.min(u, 1 - u)) * sm(0, .12, Math.min(v, 1 - v)); const o = (j * 256 + i) * 4; id.data[o] = id.data[o + 1] = id.data[o + 2] = Math.round(255 * a); id.data[o + 3] = 255 }
+  x.putImageData(id, 0, 0); const am = new THREE.CanvasTexture(c);
+  const R = 7, arc = 1.75, H = R * arc * 9 / 16;   // about 100° wide, like a planetarium window
+  const geo = new THREE.CylinderGeometry(R, R, H, 64, 1, true, Math.PI - arc / 2, arc);
+  const scr = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({map: vt, alphaMap: am, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, fog: false, opacity: 0}));
+  scr.renderOrder = -5; SPACE.g.add(scr); SPACE.scr = scr;
+  // the cylinder's seam faces +Z: turn the geometry so its centre faces -Z (forward)
+  geo.scale(-1, 1, 1);   // seen from inside: not mirrored
+  SPACE.g.visible = false; scene.add(SPACE.g);
+  vid.addEventListener('ended', () => { if (SPACE.on) exitSpace() });
+}
+const SPACE_CUES = [[1.0, 10], [7.8, 11], [15.6, 12]];
+function enterSpace() {
+  if (SPACE.on) return; SPACE.on = true; SPACE.t = 0; SPACE.cue = 0; SPACE.phase = 'in';
+  ambS && ambS.setVolume && ambS.setVolume(.08); play('whoosh', {vol: .7});
+}
+function spaceStep(dt) {
+  if (!SPACE.on && SPACE.phase !== 'out') return; SPACE.t += dt; const fl = MET.flash.material;
+  if (SPACE.phase === 'in') {   // white flash, then you are in space
+    fl.color.set(0xffffff); fl.opacity = Math.min(1, SPACE.t / .5);
+    if (SPACE.t > .55) { SPACE.phase = 'show'; SPACE.t = 0; W.visible = false; if (doorObj) doorObj.visible = false; SPACE.g.visible = true;
+      const cam = guideCam(); const f = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion())); SPACE.g.position.copy(cam.getWorldPosition(new THREE.Vector3()));
+      SPACE.g.rotation.y = Math.atan2(-f.x, -f.z); SPACE.scr.position.y = -.3; vid.currentTime = 0; vid.play().catch(() => {}); SPACE.vt0 = performance.now(); if (mode === 'phone' && innerHeight > innerWidth) guideMsg('📱↔', T.turn) }
+  } else if (SPACE.phase === 'show') {
+    fl.opacity = Math.max(0, fl.opacity - dt * 1.5); SPACE.scr.material.opacity = Math.min(1, SPACE.t / 1.2); SPACE.stars.rotation.y += dt * .004;
+    const vt = vid.currentTime || 0; while (SPACE.cue < SPACE_CUES.length && vt >= SPACE_CUES[SPACE.cue][0]) say(SPACE_CUES[SPACE.cue++][1]);
+    if (!SPACE.boomed && vt > 14.9) { SPACE.boomed = true; play('boom', {vol: .55}); try { navigator.vibrate && navigator.vibrate(300) } catch (e) {} }
+    if (SPACE.t > 40) exitSpace();   // safety if the video never ends
+  } else if (SPACE.phase === 'out') {
+    fl.opacity = Math.max(0, 1 - SPACE.t / 1.2); if (fl.opacity <= 0) SPACE.phase = '';
+  }
+}
+function exitSpace() {
+  if (SPACE.phase === 'out' || !SPACE.on) return; vid.pause(); SPACE.on = false; SPACE.phase = 'out'; SPACE.t = 0; guideMsg('', '');
+  MET.flash.material.color.set(0xffffff); MET.flash.material.opacity = 1; SPACE.g.visible = false; W.visible = true; if (doorObj) doorObj.visible = true;
+  ambS && ambS.setVolume && ambS.setVolume(.45); say(13); play('whoosh', {vol: .9}); look(() => MET.head.position.clone()); setTimeout(() => look(null), 4500);
 }
 
 // ---------- the story ----------
@@ -289,19 +342,19 @@ const STEPS = [
   {t: 30, f: () => { say(3); look(() => PT[0].pos.clone()) }},
   {t: 39, f: () => { look(null); rexIn() }},
   {t: 41.5, f: () => { say(4); look(() => REX.pos.clone().setY(3)) }},
-  {t: 60, f: () => { say(5); look(() => metPath(.05)); MET.on = true; play('whoosh', {vol: .9}) }},
-  {t: 65, f: () => { say(6); look(() => MET.head.position.clone()) }},
-  {t: 71.5, f: () => look(null)},
+  {t: 60, f: () => { say(5); look(() => metPath(.05)); MET.on = true }},
+  {t: 64.5, f: () => { look(null); say(9) }},
+  {t: 66.5, f: () => enterSpace()},
 ];
 function startStory() {
   if (started) return; started = true; story = {t: 0, i: 0}; if (TEST) $('skip').classList.remove('hide');
-  play('amb', {vol: .55, loop: true});
+  ambS = play('amb', {vol: .55, loop: true});
 }
 function storyStep(dt) {
   if (!story) return; story.t += dt;
   while (story.i < STEPS.length && story.t >= STEPS[story.i].t) STEPS[story.i++].f();
 }
-function skipToMeteor() { if (!story) return; story.t = 58.5; while (story.i < STEPS.length && STEPS[story.i].t < 58) story.i++; if (REX.obj.visible === false) rexIn(true) }
+function skipToMeteor() { if (!story) return; story.t = 59.5; while (story.i < STEPS.length && STEPS[story.i].t < 58) story.i++; if (REX.obj.visible === false) rexIn(true) }
 function look(fn) { guideTarget = fn; if (!fn) { arrow.visible = false; $('guide').classList.add('hide') } }
 function finish() {
   say(8);
@@ -380,13 +433,14 @@ async function build() {
   ];
   const names = ['braquiosaurio', 'diplodocus', 'argentinosaurio', 'triceratops', 'estegosaurio', 'parasaurolofus', 'anquilosaurio', 'tiranosaurio', 'compsognathus', 'pteranodon'];
   const G = {}; for (const n of names) P.push(glb(ROOT + n + '-ra/' + n + '.glb').then(g => G[n] = g));
+  P.push(tex('estrellas.jpg').then(t => texs.stars = t));
   const S = {amb: 'snd/ambiente.mp3', whoosh: 'snd/meteoro.mp3', boom: 'snd/impacto.mp3', rugido: ROOT + 'tiranosaurio-ra/rugido.mp3', llamado: ROOT + 'braquiosaurio-ra/llamado.mp3',
     cresta: ROOT + 'parasaurolofus-ra/cresta.mp3', bramido: ROOT + 'triceratops-ra/bramido.mp3', bramido2: ROOT + 'estegosaurio-ra/bramido.mp3', chillido: ROOT + 'pteranodon-ra/chillido.mp3', pio: ROOT + 'compsognathus-ra/pio.mp3', bramido3: ROOT + 'anquilosaurio-ra/bramido.mp3'};
   for (const k in S) P.push(sndLoad(k, S[k]));
   for (let i = 0; i < T.sub.length; i++) P.push(sndLoad('v' + i, T.voice + i + '.mp3'));
   await Promise.all(P);
 
-  scatterPlants(texs); buildMeteor(texs);
+  scatterPlants(texs); buildMeteor(texs); buildSpace(texs);
   const ko = 7;
   if (G.braquiosaurio) BR = [new Dino(G.braquiosaurio, {home: at(.30, 55), radius: 14, speed: 1.0, idle: ['Quieta', 'Comer', 'Alcanzar'], call: 'llamado', keepOut: 30}),
     new Dino(G.braquiosaurio, {home: at(.335, 72), radius: 14, speed: 1.0, idle: ['Quieta', 'Comer', 'Llamado'], scale: .88, keepOut: 40})];
@@ -423,7 +477,7 @@ function goFull() { const el = document.documentElement; try { (el.requestFullsc
 async function gyroPermission() {
   try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) { const r = await DeviceOrientationEvent.requestPermission(); return r === 'granted' } } catch (e) { return false } return true;
 }
-function enterUI() { $('start').classList.add('hide'); $('ui').classList.remove('hide'); AC.resume() }
+function enterUI() { $('start').classList.add('hide'); $('ui').classList.remove('hide'); AC.resume(); unlockVideo() }
 async function startPhone() {
   mode = 'phone'; const ok = await gyroPermission(); enterUI(); goFull(); rig.position.set(0, 1.3, 0);
   renderer.setAnimationLoop(frame); setTimeout(() => { if (!ori.on) { guideMsg('👆', T.gyroFail); setTimeout(() => { if (!guideTarget) guideMsg('', '') }, 5000) } }, 1500); startStory();
@@ -471,7 +525,7 @@ function placeDoor(p, camPos) {
   W.position.copy(p).addScaledVector(portal.fwd, 2.2); W.position.y = p.y; W.visible = true;
   const cp = p.clone().addScaledVector(portal.fwd, .12); portal.plane.setFromNormalAndCoplanarPoint(portal.fwd, cp); clipWorld([portal.plane]);
   portal.lastS = portal.fwd.dot(camPos.clone().sub(cp)); guideMsg('🚶', T.walkIn); $('enter').classList.remove('hide');
-  play('amb', {vol: .35, loop: true}); ambS = true;
+  ambS = play('amb', {vol: .35, loop: true});
 }
 function clipWorld(planes) { W.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { m.clippingPlanes = planes; m.needsUpdate = true } }) }
 function goInside() {
@@ -538,5 +592,5 @@ $('enter').onclick = goInside; $('skip').onclick = skipToMeteor; $('again').oncl
 $('exit').onclick = () => { if (renderer.xr.isPresenting) renderer.xr.getSession().end(); else location.reload() };
 addEventListener('resize', () => { if (eight) return; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); stereo && stereo.setSize(innerWidth, innerHeight) });
 function sim(sec) { const n = Math.round(sec / .05); for (let i = 0; i < n; i++) { storyStep(.05); meteorStep(.05); for (const d of DINOS) d.update(.05) } lookStep(0); guideStep(); renderer.render(scene, camera) }
-window.__P = {sim, stop: () => renderer.setAnimationLoop(null), scene, camera, W, DINOS, MET, uni, ori, renderer, story: () => story, setT: t => { if (story) story.t = t }, startStory, skipToMeteor, rexIn, frame, portal, placeDoor, goInside};
+window.__P = {SPACE, vid, enterSpace, exitSpace, sim, stop: () => renderer.setAnimationLoop(null), scene, camera, W, DINOS, MET, uni, ori, renderer, story: () => story, setT: t => { if (story) story.t = t }, startStory, skipToMeteor, rexIn, frame, portal, placeDoor, goInside};
 build();
