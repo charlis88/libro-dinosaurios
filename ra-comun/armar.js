@@ -46,6 +46,43 @@ export function armar(ra, o = {}) {
     os.frequency.setValueAtTime(f1, ac.currentTime); os.frequency.exponentialRampToValueAtTime(f2, ac.currentTime + d); g.gain.setValueAtTime(v, ac.currentTime);
     g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); os.connect(g); g.connect(ac.destination); os.start(); os.stop(ac.currentTime + d) } catch (e) {} };
 
+  // ---------- sonido de la transformación (hecho con código, sin archivos) ----------
+  function lifeSound() {
+    try { ac = ac || new AudioContext(); const A = ac, T0 = A.currentTime, out = A.createGain(); out.gain.value = .9; out.connect(A.destination);
+      const noise = (() => { const b = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b })();
+      // zumbido de energía que sube (todo el tiempo)
+      const dr = A.createOscillator(), dr2 = A.createOscillator(), lp = A.createBiquadFilter(), dg = A.createGain(); dr.type = 'sawtooth'; dr2.type = 'sawtooth';
+      dr.frequency.setValueAtTime(45, T0); dr.frequency.exponentialRampToValueAtTime(110, T0 + 12.5); dr2.frequency.setValueAtTime(45.7, T0); dr2.frequency.exponentialRampToValueAtTime(111.3, T0 + 12.5);
+      lp.type = 'lowpass'; lp.Q.value = 6; lp.frequency.setValueAtTime(120, T0); lp.frequency.exponentialRampToValueAtTime(1400, T0 + 12.5);
+      dg.gain.setValueAtTime(.0001, T0); dg.gain.exponentialRampToValueAtTime(.09, T0 + 2); dg.gain.setValueAtTime(.09, T0 + 12.4); dg.gain.exponentialRampToValueAtTime(.0001, T0 + 13.4);
+      dr.connect(lp); dr2.connect(lp); lp.connect(dg); dg.connect(out); dr.start(T0); dr2.start(T0); dr.stop(T0 + 13.5); dr2.stop(T0 + 13.5);
+      const burst = (t, dur, f, q, v, type = 'bandpass', f2) => { const s = A.createBufferSource(), bp = A.createBiquadFilter(), g = A.createGain(); s.buffer = noise; s.playbackRate.value = .6 + Math.random() * .8;
+        bp.type = type; bp.Q.value = q; bp.frequency.setValueAtTime(f, t); if (f2) bp.frequency.exponentialRampToValueAtTime(f2, t + dur);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(.02, dur * .3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        s.connect(bp); bp.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + dur + .05) };
+      // 0-2 s: huesos que crujen y tiemblan
+      for (let i = 0; i < 26; i++) burst(T0 + Math.random() * 1.9, .03 + Math.random() * .05, 1800 + Math.random() * 2500, 8, .25);
+      // 2-9.5 s: carne y músculos creciendo: chasquidos húmedos que se aceleran, y estiramientos
+      for (let t = 2; t < 9.6; t += .05 + .22 * Math.random() * (1 - (t - 2) / 9)) burst(T0 + t, .08 + Math.random() * .12, 300 + Math.random() * 500, 4, .22 + .1 * Math.random(), 'bandpass', 120 + Math.random() * 200);
+      for (let t = 2.4; t < 9.5; t += .7 + Math.random() * .6) { const o2 = A.createOscillator(), g = A.createGain(); o2.type = 'triangle';   // tendones que se estiran
+        o2.frequency.setValueAtTime(90 + Math.random() * 60, T0 + t); o2.frequency.exponentialRampToValueAtTime(260 + Math.random() * 200, T0 + t + .35);
+        g.gain.setValueAtTime(.0001, T0 + t); g.gain.exponentialRampToValueAtTime(.08, T0 + t + .05); g.gain.exponentialRampToValueAtTime(.0001, T0 + t + .4); o2.connect(g); g.connect(out); o2.start(T0 + t); o2.stop(T0 + t + .45) }
+      // corazón que empieza a latir y se acelera (3 - 13 s)
+      for (let t = 3; t < 13; ) { const v = Math.min(.55, .12 + (t - 3) * .045);
+        for (const [dt, f] of [[0, 62], [.16, 52]]) { const o2 = A.createOscillator(), g = A.createGain(); o2.type = 'sine'; o2.frequency.setValueAtTime(f * 1.6, T0 + t + dt); o2.frequency.exponentialRampToValueAtTime(f, T0 + t + dt + .08);
+          g.gain.setValueAtTime(.0001, T0 + t + dt); g.gain.exponentialRampToValueAtTime(v, T0 + t + dt + .01); g.gain.exponentialRampToValueAtTime(.0001, T0 + t + dt + .22); o2.connect(g); g.connect(out); o2.start(T0 + t + dt); o2.stop(T0 + t + dt + .25) }
+        t += Math.max(.42, 1.1 - (t - 3) * .07) }
+      // 9.8-12.6 s: la piel: brillo mágico
+      for (let i = 0; i < 22; i++) { const t = 9.8 + i * .13, o2 = A.createOscillator(), g = A.createGain(); o2.type = 'sine'; o2.frequency.value = [1047, 1319, 1568, 2093, 1760][i % 5] * (1 + (i % 3) * .002);
+        g.gain.setValueAtTime(.0001, T0 + t); g.gain.exponentialRampToValueAtTime(.05, T0 + t + .02); g.gain.exponentialRampToValueAtTime(.0001, T0 + t + .6); o2.connect(g); g.connect(out); o2.start(T0 + t); o2.stop(T0 + t + .65) }
+      burst(T0 + 9.8, 2.6, 400, .7, .12, 'bandpass', 5000);
+      // 12.6 s: golpe final al cobrar vida
+      burst(T0 + 12.6, 1, 3000, .6, .35, 'lowpass', 150);
+      { const o2 = A.createOscillator(), g = A.createGain(); o2.type = 'sine'; o2.frequency.setValueAtTime(120, T0 + 12.6); o2.frequency.exponentialRampToValueAtTime(35, T0 + 13.4);
+        g.gain.setValueAtTime(.0001, T0 + 12.6); g.gain.exponentialRampToValueAtTime(.7, T0 + 12.62); g.gain.exponentialRampToValueAtTime(.0001, T0 + 13.5); o2.connect(g); g.connect(out); o2.start(T0 + 12.6); o2.stop(T0 + 13.6) }
+    } catch (e) {}
+  }
+
   // ---------- 1. tocar el piso: aparece el esqueleto fantasma ----------
   ra.placeAll = async p => {
     if (S) return;
@@ -121,7 +158,7 @@ export function armar(ra, o = {}) {
       m.decompose(c.obj.position, c.obj.quaternion, c.obj.scale); c.mixer.update(dt) };
     c.to(c.o.idle || 'Quieta', 0);
     c.obj.traverse(m => { if (m.isMesh) { m.userData.mat0 = m.material; m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox; m.material = m.material.clone(); flesh(m.material, bb.min.y, bb.max.y) } });
-    c.obj.visible = false; snd(120, 60, 1.2, 'sawtooth', .06);
+    c.obj.visible = false; lifeSound();
   }
   function flesh(mat, y0, y1) {
     mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, {uY0: {value: y0}, uY1: {value: y1}});
@@ -155,7 +192,7 @@ export function armar(ra, o = {}) {
       for (const l of S.org.lungs) l.scale.multiplyScalar(1 + .06 * Math.sin(S.t * 2.6));
       if (t > 1.6 && t < 10 && Math.floor(S.t * 7.5 / Math.PI) !== S.lastBeat) { S.lastBeat = Math.floor(S.t * 7.5 / Math.PI); if (S.lastBeat % 2 === 0) snd(70, 40, .12, 'sine', .25) }
       if (t > 11.5) S.org.g.visible = false }
-    if (t >= 1.8 && S.c && !S.c.obj.visible) { S.c.obj.visible = true; snd(90, 140, 3, 'sine', .07) }
+    if (t >= 1.8 && S.c && !S.c.obj.visible) S.c.obj.visible = true;
     U.uGrow.value = clamp01((t - 2) / 7.5);       // músculos y tendones 2 - 9.5 s
     U.uSkin.value = clamp01((t - 9.8) / 2.8);     // piel 9.8 - 12.6 s
     const fade = clamp01((t - 7.6) / 1.8); for (const m of S.skelMats) m.opacity = 1 - fade;
