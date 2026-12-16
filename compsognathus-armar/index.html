@@ -62,6 +62,67 @@ let pieces={},placed=0,ready=false;
 // sounds
 let ac;function snd(f1,f2,d,type='triangle',v=.15){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+d);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
+// ---- dinosaurio vivo (el mismo de la página 3D) ----
+let live=null,mixer=null,acts={},U={uGrow:{value:0},uSkin:{value:0},uTime:{value:0}};
+const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){return .55*n3(p)+.3*n3(p*2.3)+.15*n3(p*5.1);}`;
+function flesh(mat,y0,y1){
+  mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,{uY0:{value:y0},uY1:{value:y1}});
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vL;').replace('#include <skinning_vertex>','#include <skinning_vertex>\nvL=transformed;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vL;uniform float uGrow,uSkin,uTime,uY0,uY1;\n'+NOISE)
+     .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+      vec3 vM=vL*(.34/(uY1-uY0));float hN=clamp((vL.y-uY0)/(uY1-uY0),0.,1.);
+      float g=hN*.55+fbm(vM*30.)*.45;            // crece de las patas hacia arriba, en manchas
+      if(g>uGrow*1.15)discard;
+      float edge=1.-smoothstep(0.,.06,uGrow*1.15-g);
+      float sk=fbm(vM*24.+7.)*.7+hN*.3;          // la piel aparece en parches
+      float skinM=smoothstep(sk-.05,sk+.05,uSkin*1.15);`)
+     .replace('#include <map_fragment>',`#include <map_fragment>
+      vec3 vM2=vL*(.34/(uY1-uY0));
+      float fib=.5+.5*sin(vM2.z*380.+vM2.y*90.+fbm(vM2*40.)*5.);
+      float grv=smoothstep(.15,.0,abs(fbm(vM2*14.)-.5));
+      vec3 musc=mix(vec3(.26,.02,.03),vec3(.62,.08,.07),fib)*(1.-.55*grv);
+      musc=mix(musc,vec3(.85,.78,.66),smoothstep(.72,.9,fbm(vM2*18.+3.))*.6);
+      diffuseColor.rgb=mix(musc,diffuseColor.rgb,skinM);`)
+     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n      roughnessFactor=mix(.3,roughnessFactor,skinM);')
+     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      totalEmissiveRadiance+=vec3(1.,.55,.3)*edge*1.2*(1.-skinM)+vec3(.35,.02,.02)*(1.-skinM)*.35;`);
+  };mat.needsUpdate=true;
+}
+new GLTFLoader().load('../compsognathus-ra/compsognathus.glb?v=1',g=>{
+  live=g.scene;live.rotation.y=-Math.PI/2;live.position.y=-C;live.visible=false;holder.add(live);
+  live.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;
+    o.material=o.material.clone();flesh(o.material,bb.min.y,bb.max.y)}});
+  mixer=new THREE.AnimationMixer(live);for(const a of g.animations)acts[a.name]=mixer.clipAction(a);
+  if(acts.Quieta)acts.Quieta.play();
+});
+const pio=new Audio('../compsognathus-ra/pio.mp3');
+let life=-1,skelMats=[];
+function cobraVida(){
+  life=0;$('msg').textContent='✨ ¡Está cobrando vida!';
+  for(const k in pieces)pieces[k].node.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.emissive=new THREE.Color(0xffb060);skelMats.push(o.material)}});
+  holder.traverse(o=>{if(o.isMesh&&o.material.opacity===.13)o.visible=false});   // quita el fantasma
+  snd(120,60,1.2,'sawtooth',.06);
+}
+window.__dbg={get life(){return life},cam:()=>camera,ctl:()=>controls};
+function lifeStep(dt){
+  if(life<0)return;life+=dt;const t=life;
+  // 0-1.2 s: el esqueleto brilla y tiembla
+  const glow=t<1.2?(.5+.5*Math.sin(t*25))*Math.min(1,t*2):Math.max(0,1-(t-1.2)*2);
+  for(const m of skelMats)m.emissiveIntensity=glow*.8;
+  holder.position.x=t<1.2?(Math.random()-.5)*.012:0;
+  if(t>=1.0&&live&&!live.visible){live.visible=true;snd(90,140,2.5,'sine',.08)}
+  U.uGrow.value=Math.min(1,Math.max(0,(t-1.0)/2.6));              // 1.0-3.6 s: crecen los músculos
+  U.uSkin.value=Math.min(1,Math.max(0,(t-3.8)/2.0));              // 3.8-5.8 s: la piel cubre los músculos
+  const fade=Math.min(1,Math.max(0,(t-2.6)/1.2));for(const m of skelMats)m.opacity=1-fade;  // el esqueleto queda por dentro
+  if(fade>=1)for(const k in pieces)pieces[k].node.visible=false;
+  if(t>=6&&!lifeStep.a){lifeStep.a=1;$('msg').textContent='';const sh=acts.Sacudir||acts.Llamado;if(sh){sh.reset().setLoop(THREE.LoopOnce).play();sh.clampWhenFinished=false;acts.Quieta&&acts.Quieta.crossFadeTo(sh,.3,false)}}
+  if(t>=7.4&&!lifeStep.b){lifeStep.b=1;const ll=acts.Llamado;if(ll){acts.Sacudir&&acts.Sacudir.fadeOut(.3);ll.reset().setLoop(THREE.LoopOnce).fadeIn(.3).play()}try{pio.currentTime=0;pio.play()}catch(e){}}
+  if(t>=9.5&&!lifeStep.c){lifeStep.c=1;for(const k in acts)if(k!=='Quieta')acts[k].fadeOut(.5);acts.Quieta&&acts.Quieta.reset().fadeIn(.5).play();
+    $('win').innerHTML='¡Cobró vida! 🦖<br><span style="font-size:20px">Camina alrededor para verlo</span><br><button onclick="location.reload()" style="pointer-events:auto;margin-top:10px;border:0;border-radius:24px;padding:8px 20px;background:#fff;color:#3a2200;font:800 18px Arial">🔄 Otra vez</button>';$('win').style.display='block'}
+}
 new GLTFLoader().load('esqueleto.glb?v=1',g=>{
   const root=g.scene;root.rotation.y=-Math.PI/2;   // de lado: cabeza a la izquierda
   root.position.y=-C;holder.add(root);
@@ -95,7 +156,7 @@ function place(k,b){
 function landed(k){
   placed++;$('count').textContent=placed+' / 6';snd(220,110,.12,'square',.12);setTimeout(()=>snd(880,1320,.12),90);
   if(navigator.vibrate)navigator.vibrate(40);
-  if(placed===6){$('win').style.display='block';$('msg').textContent='';[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,f,.25),i*140))}
+  if(placed===6){$('msg').textContent='¡Lo armaste! 🎉';[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,f,.25),i*140));setTimeout(cobraVida,1300)}
 }
 const ease=t=>1-Math.pow(1-t,3);
 let last=performance.now();
@@ -106,6 +167,7 @@ renderer.setAnimationLoop((t,frame)=>{
     p.node.position.lerpVectors(p.from,p.home,e);p.node.position.y+=Math.sin(e*Math.PI)*.15;
     p.node.quaternion.slerpQuaternions(p.fromQ,p.homeQ,e);
     if(p.t>=1)landed(k);}
+  U.uTime.value=t/1000;lifeStep(dt);if(mixer)mixer.update(dt);
   if(frame)arFrame(frame);else controls.update();
   renderer.render(scene,camera);
 });
