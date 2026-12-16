@@ -109,7 +109,7 @@ export function armar(ra, o = {}) {
   function startLife() {
     S.phase = 'vida'; S.t = 0; $('armHint').style.opacity = 1; $('armHint').textContent = '✨ ¡Está volviendo a la vida!';
     for (const k in S.pieces) S.pieces[k].node.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; m.material.emissive = new THREE.Color(0xffb060); S.skelMats.push(m.material) } });
-    organs();
+    if (o.organos) organs();
     // el dinosaurio de verdad se crea ahora, quieto, justo donde está el esqueleto
     const play0 = ra.play, msg0 = ra.msg; ra.play = () => {}; ra.msg = () => {};
     ra.hitSource = S.hit; realPlaceAll(S.p); ra.play = play0; ra.msg = msg0; hideRA(true);
@@ -154,12 +154,12 @@ export function armar(ra, o = {}) {
       for (const l of S.org.lungs) l.scale.multiplyScalar(1 + .06 * Math.sin(S.t * 2.6));
       if (t > 1.6 && t < 10 && Math.floor(S.t * 7.5 / Math.PI) !== S.lastBeat) { S.lastBeat = Math.floor(S.t * 7.5 / Math.PI); if (S.lastBeat % 2 === 0) snd(70, 40, .12, 'sine', .25) }
       if (t > 11.5) S.org.g.visible = false }
-    if (t >= 4.3 && S.c && !S.c.obj.visible) { S.c.obj.visible = true; snd(90, 140, 3, 'sine', .07) }
-    U.uGrow.value = clamp01((t - 4.5) / 5.8);     // músculos y tendones 4.5 - 10.3 s
-    U.uSkin.value = clamp01((t - 10.3) / 2.6);    // piel 10.3 - 12.9 s
-    const fade = clamp01((t - 8.6) / 1.6); for (const m of S.skelMats) m.opacity = 1 - fade;
+    if (t >= 1.8 && S.c && !S.c.obj.visible) { S.c.obj.visible = true; snd(90, 140, 3, 'sine', .07) }
+    U.uGrow.value = clamp01((t - 2) / 7.5);       // músculos y tendones 2 - 9.5 s
+    U.uSkin.value = clamp01((t - 9.8) / 2.8);     // piel 9.8 - 12.6 s
+    const fade = clamp01((t - 7.6) / 1.8); for (const m of S.skelMats) m.opacity = 1 - fade;
     if (fade >= 1) for (const k in S.pieces) S.pieces[k].node.visible = false;
-    if (t > 4.5 && t < 10.3) $('armHint').textContent = '💪 ¡Le están creciendo los músculos!'; else if (t >= 10.3 && t < 13) $('armHint').textContent = '🦎 ¡Ahora la piel!';
+    if (t > 2 && t < 9.8) $('armHint').textContent = '💪 ¡Le están creciendo los músculos!'; else if (t >= 9.8 && t < 13) $('armHint').textContent = '🦎 ¡Ahora la piel!';
     // 13 s: vuelve al piso, se sacude y llama
     if (t >= 12.6 && !S.down) { S.down = true; S.down0 = {lift: S.lift, tilt: S.tilt, scale: S.scale}; S.downT = 0 }
     if (S.down && S.downT < 1) { S.downT = Math.min(1, S.downT + dt / .9); const e = ease(S.downT); S.lift = S.down0.lift * (1 - e); S.tilt = S.down0.tilt * (1 - e); S.scale = 1 + (S.down0.scale - 1) * (1 - e) }
