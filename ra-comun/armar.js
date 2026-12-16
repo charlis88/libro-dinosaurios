@@ -14,7 +14,8 @@ return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(
 float fbm(vec3 p){return .55*n3(p)+.3*n3(p*2.3)+.15*n3(p*5.1);}`;
 
 export function armar(ra, o = {}) {
-  o = Object.assign({skel: 'esqueleto.glb?v=1', shake: 'Sacudir', call: 'Llamado', callSnd: 'call', dur: 15}, o);
+  o = Object.assign({v: 1, skel: null, shake: 'Sacudir', call: 'Llamado', callSnd: 'call', dur: 15}, o);
+  o.skel = o.skel || 'esqueleto.glb?v=' + o.v;
   let skelG = null; const skelReady = new GLTFLoader().loadAsync(o.skel).then(g => { skelG = g }).catch(() => {});
   const realPlaceAll = ra.placeAll.bind(ra);
   const U = {uGrow: {value: 0}, uSkin: {value: 0}};
@@ -65,7 +66,7 @@ export function armar(ra, o = {}) {
     S.total = names.length; $('armCount').textContent = '0 / ' + S.total;
     const tr = $('armTray'); tr.innerHTML = '';
     for (const k of names.sort(() => Math.random() - .5)) { const b = document.createElement('button'); b.className = 'p';
-      b.innerHTML = `<img src="hueso-${k}.webp?v=1" onerror="this.remove()"><span>${NOMBRES[k] || k}</span>`; b.onclick = () => putPiece(k, b); tr.appendChild(b) }
+      b.innerHTML = `<img src="hueso-${k}.webp?v=${o.v}" onerror="this.remove()"><span>${NOMBRES[k] || k}</span>`; b.onclick = () => putPiece(k, b); tr.appendChild(b) }
     hideRA(true); show('armTop', true); show('armTray', true); if (ra.renderer.xr.isPresenting) show('armTouch', true);
     snd(400, 800, .15);
   };
