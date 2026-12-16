@@ -330,7 +330,7 @@ function digOptRects(){const D=DG,n=3,bw=orient==='v'?W*.8:W*.26,bh=orient==='v'
 function digTap(p){const D=DG;if(D.ph!=='reveal'||D.fade<1)return;for(const o of digOptRects()){if(p.x>o.x&&p.x<o.x+o.w&&p.y>o.y&&p.y<o.y+o.h){
   if(o.s==='Triceratops'){G.q=G.q.filter(x=>x!==42&&x!==40);D.ph='done';D.ok=o.s;sfx('premio',1);SFX.star();G.stars++;for(let i=0;i<14;i++)G.pops.push({t:-i*.05,s:'★',x:rr(W*.2,W*.8),y:rr(H*.3,H*.6)});say(47,true);playRevive()}
   else if(!D.wrong[o.s]){D.wrong[o.s]=G.t;tone(300,180,.25,'square',.08);buzz(80);say(42,true);G.said[42]=false}}}}
-function playRevive(){const D=DG,v=document.createElement('video');v.src='revive.mp4?v=2';v.style.cssText='position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0';$('stage').appendChild(v);v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.muted=muted;
+function playRevive(){const D=DG,v=document.createElement('video');v.src='revive.mp4?v=3';v.style.cssText='position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0';$('stage').appendChild(v);v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.muted=muted;
   D.video=v;D.vt=G.t;const done=()=>{if(D.vend)return;D.vend=G.t;setTimeout(()=>{showEnd();try{v.pause();v.remove()}catch(_){}},2800)};v.addEventListener('error',()=>{if(!D.vend)done()});v.addEventListener('ended',done);setTimeout(()=>{if(!D.vend)done()},17000);
   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(done)});if(ambG){ambG.gain.setTargetAtTime(.12,AC.currentTime,.3)}}
 function drawRevive(){const D=DG,v=D.video;ctx.fillStyle='#0d0904';ctx.fillRect(0,0,W,H);
