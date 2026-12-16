@@ -236,4 +236,12 @@
     ctx.textBaseline = 'alphabetic';
   }
   window.Etapas = E;
+  // Prueba directa: ?huesos=1 salta al juego de los huesos al tocar Jugar
+  if (/[?&]huesos=1/.test(location.search)) {
+    document.addEventListener('click', function go(e) {
+      if (!e.target.closest || !e.target.closest('#play')) return;
+      document.removeEventListener('click', go, true);
+      setTimeout(() => { const h = window.__host; if (h && h.G) h.G.walk = false; E.huesos({}); }, 700);
+    }, true);
+  }
 })();
