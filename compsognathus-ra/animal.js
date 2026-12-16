@@ -1,6 +1,7 @@
 // Compsognathus en realidad aumentada: pequeñito (1 metro, casi todo cola). Persigue y atrapa una lagartija que corre por el piso,
 // te sigue como una mascota, corre rapidísimo a tu alrededor, se sienta y pía.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
+import {armar} from '../ra-comun/armar.js';
 
 let co = null, coG = null, busy = false, lizTex = null, stepPh = 0, follow = null;
 const say = t => ra.msg(t);
@@ -24,6 +25,7 @@ const ra = new RA({
   help: '<b>Dile al Compsognathus</b> (español o inglés):<br>🐾 <b>ven</b> / come · 🧍 <b>quieto</b> / stay · 🌿 <b>libre</b> / free<br>🦎 <b>lagartija</b> / lizard · 🙋 <b>sígueme</b> / follow me<br>😴 <b>siéntate</b> / sit · 🏃 <b>corre</b> / run · 📢 <b>pía</b> / chirp · 🔊 <b>habla</b> / speak<br><small>Toca 🇪🇸/🇺🇸 para cambiar el idioma que escucha. Con 🦎 eliges el lugar: toca el botón y luego el piso.</small>',
   onPlace, onButton, onTap, command, update,
 });
+armar(ra, {nombre: 'Compsognathus', shake: 'Sacudir', call: 'Llamado', callSnd: 'call'});
 ra.cfg.ready = Promise.all([ra.load('compsognathus.glb').then(g => { coG = g }),
   new THREE.TextureLoader().loadAsync('lagartija.png').then(t => { t.colorSpace = THREE.SRGBColorSpace; lizTex = t })]);
 
