@@ -1,6 +1,7 @@
 // Iguanodonte en realidad aumentada: se come las piñas que pones en el piso, se para en dos patas
 // para mostrar los pinchos de sus pulgares, llama, corre alrededor del niño y se echa a descansar.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
+import {armar} from '../ra-comun/armar.js?v=5';
 
 let ig = null, igG = null, busy = false, coneTex = null;
 const say = t => ra.msg(t);
@@ -91,3 +92,6 @@ function command(c) {
     case 'thumb': thumbs(); break;
   }
 }
+
+// Armar el esqueleto y volver a la vida (ra-comun/armar.js)
+armar(ra, {"v": 2, "nombre": "Iguanodonte", "shake": "Erguida", "call": "Llamado", "callSnd": "call", "labels": {"brazos": "Patas delanteras", "patas": "Patas traseras"}});

@@ -1,6 +1,7 @@
 // Alosaurio en realidad aumentada: un rival aparece donde tocas y los dos se enfrentan con mordidas (el teléfono vibra),
 // come la carne que pones en el piso desgarrándola, ruge y corre alrededor del niño.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
+import {armar} from '../ra-comun/armar.js?v=5';
 
 let pa = null, paG = null, rivG = null, riv = null, meatG = null, busy = false, stepPh = 0, rock = null;
 const say = t => ra.msg(t);
@@ -107,3 +108,6 @@ function command(c) {
     case 'rock': ra.ask('roca', 'Toca el piso donde quieres poner la carne'); break;
   }
 }
+
+// Armar el esqueleto y volver a la vida (ra-comun/armar.js)
+armar(ra, {"v": 2, "nombre": "Alosaurio", "shake": "Sacudir", "call": "Rugido", "callSnd": "call", "labels": {}});

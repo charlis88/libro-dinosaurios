@@ -87,12 +87,13 @@ export function armar(ra, o = {}) {
   ra.placeAll = async p => {
     if (S) return;
     await skelReady; if (!skelG) return realPlaceAll(p);
+    if (o.antes) o.antes();
     const camYaw = Math.atan2(ra.camFloorPos().x - p.x, ra.camFloorPos().z - p.z);
     const yaw = camYaw + Math.PI / 2;   // de lado, mirando a la izquierda del niño
     S = {p: p.clone(), yaw, placed: 0, phase: 'armar', t: 0, lift: 0, tilt: 0, scale: 1, pieces: {}, skelMats: [], ghosts: []};
     ra.reticle.visible = false; S.hit = ra.hitSource; ra.hitSource = null; ra.guide(null); ra.msg('');
     const root = SkelUtilsClone(skelG.scene); root.traverse(c => { if (c.isMesh) { c.castShadow = true } });
-    const box = new THREE.Box3().setFromObject(root); S.C = (box.max.y - box.min.y) * .5;
+    const box = new THREE.Box3().setFromObject(root); S.C = (box.max.y - box.min.y) * .5; S.Lc = Math.max(box.max.z - box.min.z, box.max.x - box.min.x);
     const holder = S.holder = new THREE.Group(); holder.rotation.order = 'YXZ'; holder.position.set(p.x, S.C, p.z); holder.rotation.y = yaw; root.position.y = -S.C; holder.add(root); ra.world.add(holder);
     S.root = root;
     const names = []; root.traverse(c => { if (c.parent === root || (c.parent && c.parent.parent === root && !names.includes(c.parent.name))) {} });
@@ -103,7 +104,7 @@ export function armar(ra, o = {}) {
     S.total = names.length; $('armCount').textContent = '0 / ' + S.total;
     const tr = $('armTray'); tr.innerHTML = '';
     for (const k of names.sort(() => Math.random() - .5)) { const b = document.createElement('button'); b.className = 'p';
-      b.innerHTML = `<img src="hueso-${k}.webp?v=${o.v}" onerror="this.remove()"><span>${NOMBRES[k] || k}</span>`; b.onclick = () => putPiece(k, b); tr.appendChild(b) }
+      b.innerHTML = `<img src="hueso-${k}.webp?v=${o.v}" onerror="this.remove()"><span>${(o.labels || {})[k] || NOMBRES[k] || k}</span>`; b.onclick = () => putPiece(k, b); tr.appendChild(b) }
     hideRA(true); show('armTop', true); show('armTray', true); if (ra.renderer.xr.isPresenting) show('armTouch', true);
     snd(400, 800, .15);
   };
@@ -121,7 +122,7 @@ export function armar(ra, o = {}) {
   const T = $('armTouch');
   T.addEventListener('pointerdown', e => { tp.set(e.pointerId, {x: e.clientX, y: e.clientY}); pinch = 0 });
   T.addEventListener('pointermove', e => { const q = tp.get(e.pointerId); if (!q || !S) return; const dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY;
-    if (tp.size === 1) { S.holder.rotation.y += dx * .012; S.lift = Math.max(0, Math.min(1.3, S.lift - dy * .004)) }
+    if (tp.size === 1) { S.holder.rotation.y += dx * .012; S.lift = Math.max(0, Math.min(S.Lc, S.lift - dy * .004 * S.Lc)) }
     else { const pts = [...tp.values()], d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y); if (pinch) S.scale = Math.max(1, Math.min(3, S.scale * d / pinch)); pinch = d; S.tilt = Math.max(-1.4, Math.min(1.4, S.tilt + dy * .004)) }
   });
   const up = e => { tp.delete(e.pointerId); pinch = 0 }; T.addEventListener('pointerup', up); T.addEventListener('pointercancel', up);
@@ -151,7 +152,7 @@ export function armar(ra, o = {}) {
     // el dinosaurio de verdad se crea ahora, quieto, justo donde está el esqueleto
     const play0 = ra.play, msg0 = ra.msg; ra.play = () => {}; ra.msg = () => {};
     ra.hitSource = S.hit; realPlaceAll(S.p); ra.play = play0; ra.msg = msg0; hideRA(true);
-    const c = S.c = ra.creatures[0]; if (!c) return;
+    const c = S.c = ra.creatures[0]; if (!c) return; S.posY = c.pos.y || 0; S.restY = S.posY + (c.yOff || 0);
     const cu = c.update.bind(c); S.frozen = true;
     c.update = dt => { if (!S || !S.frozen) return cu(dt);
       S.holder.updateMatrixWorld(true); const m = new THREE.Matrix4().copy(ra.world.matrixWorld).invert().multiply(S.root.matrixWorld);
@@ -185,7 +186,7 @@ export function armar(ra, o = {}) {
     const D = o.dur / 15; S.t += dt; const t = S.t / D;   // t en "segundos de guion" (0-15)
     const glow = t < 1.8 ? (.5 + .5 * Math.sin(t * 22)) * Math.min(1, t * 2) : Math.max(0, 1 - (t - 1.8) * 1.5);
     for (const m of S.skelMats) m.emissiveIntensity = glow * .8;
-    S.shake = t < 1.8 ? .01 : 0;
+    S.shake = t < 1.8 ? .01 * S.Lc : 0;
     // órganos 1.5 - 4.5 s, latido y respiración
     if (S.org) { const k = clamp01((t - 1.5) / 3); for (const m of S.org.g.children) { const i = S.org.g.children.indexOf(m); const kk = ease(clamp01(k * 1.6 - i * .15)); m.scale.copy(m.userData.s).multiplyScalar(Math.max(.001, kk)) }
       const beat = 1 + .12 * Math.pow(Math.max(0, Math.sin(S.t * 7.5)), 8); S.org.heart.scale.multiplyScalar(beat);
@@ -200,7 +201,7 @@ export function armar(ra, o = {}) {
     if (t > 2 && t < 9.8) $('armHint').textContent = '💪 ¡Le están creciendo los músculos!'; else if (t >= 9.8 && t < 13) $('armHint').textContent = '🦎 ¡Ahora la piel!';
     // 13 s: vuelve al piso, se sacude y llama
     if (t >= 12.6 && !S.down) { S.down = true; S.down0 = {lift: S.lift, tilt: S.tilt, scale: S.scale}; S.downT = 0 }
-    if (S.down && S.downT < 1) { S.downT = Math.min(1, S.downT + dt / .9); const e = ease(S.downT); S.lift = S.down0.lift * (1 - e); S.tilt = S.down0.tilt * (1 - e); S.scale = 1 + (S.down0.scale - 1) * (1 - e) }
+    if (S.down && S.downT < 1) { S.downT = Math.min(1, S.downT + dt / .9); const e = ease(S.downT); S.lift = S.down0.lift + (S.restY - S.down0.lift) * e; S.tilt = S.down0.tilt * (1 - e); S.scale = 1 + (S.down0.scale - 1) * (1 - e) }
     if (t >= 13 && !S.sh) { S.sh = true; const a = S.c && S.c.acts[o.shake]; if (a) S.c.to(o.shake, .3) }
     if (t >= 14 && !S.cl) { S.cl = true; const a = S.c && S.c.acts[o.call]; if (a) S.c.to(o.call, .3); ra.play(o.callSnd, .9) }
     if (t >= 15.3 && S.downT >= 1) finish();
@@ -208,7 +209,7 @@ export function armar(ra, o = {}) {
   function finish() {
     const c = S.c; S.frozen = false;
     c.obj.traverse(m => { if (m.isMesh && m.userData.mat0) m.material = m.userData.mat0 });
-    const wp = new THREE.Vector3(); S.root.getWorldPosition(wp); ra.world.worldToLocal(wp); c.pos.set(wp.x, 0, wp.z); c.yaw = S.holder.rotation.y; c.obj.scale.setScalar(1);
+    const wp = new THREE.Vector3(); S.root.getWorldPosition(wp); ra.world.worldToLocal(wp); c.pos.set(wp.x, S.posY, wp.z); c.yaw = S.holder.rotation.y; c.obj.scale.setScalar(1);
     ra.world.remove(S.holder); c.idle(); c.to(c.o.idle || 'Quieta', .4);
     show('armTop', false); show('armTouch', false); hideRA(false); S = null;
     ra.msg('🦖 ¡' + (o.nombre ? 'El ' + o.nombre : 'Tu dinosaurio') + ' está vivo! Usa los botones o háblale.');

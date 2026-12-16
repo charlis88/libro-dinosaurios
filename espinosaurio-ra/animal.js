@@ -1,6 +1,7 @@
 // Espinosaurio en realidad aumentada: pesca el pez que el niño pone en el piso, atrapa en el aire el pez que le lanzas,
 // muestra su gran vela y ruge.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
+import {armar} from '../ra-comun/armar.js?v=5';
 
 let sp = null, spG = null, busy = false, fishTex = null, stepPh = 0;
 const say = t => ra.msg(t);
@@ -106,3 +107,6 @@ function command(c) {
     case 'sail': sail(); break;
   }
 }
+
+// Armar el esqueleto y volver a la vida (ra-comun/armar.js)
+armar(ra, {"v": 2, "nombre": "Espinosaurio", "shake": "Vela", "call": "Rugido", "callSnd": "roar", "labels": {"brazos": "Patas delanteras", "patas": "Patas traseras"}});

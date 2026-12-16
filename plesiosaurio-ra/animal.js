@@ -1,6 +1,7 @@
 // Plesiosaurio en realidad aumentada: un reptil marino de cuello larguísimo que nada por el aire como en el mar.
 // Estira el cuello para atrapar el pez que sueltas, baja al fondo a tragar piedritas, mira a su alrededor, sube a respirar y aletea (el teléfono vibra).
 import {RA, THREE, rnd, attach} from '../ra-comun/core.js';
+import {armar} from '../ra-comun/armar.js?v=5';
 import {flyer} from '../ra-comun/vuelo.js';
 import {sea} from '../ra-comun/mar.js';
 
@@ -142,3 +143,6 @@ function command(c) {
     case 'sit': case 'lie': say('🌊 ¡Vivía en el mar! Casi nunca salía del agua.'); break;
   }
 }
+
+// Armar el esqueleto y volver a la vida (ra-comun/armar.js)
+armar(ra, {"v": 2, "nombre": "Plesiosaurio", "shake": "Sacudir", "call": "Mirar", "callSnd": "respiro", "labels": {"brazos": "Aletas delanteras", "patas": "Aletas traseras"}, "antes": () => ra.setScale(SMALL)});

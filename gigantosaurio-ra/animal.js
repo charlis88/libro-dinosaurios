@@ -1,6 +1,7 @@
 // Gigantosaurio en realidad aumentada: se compara con un Tiranosaurio que aparece a su lado, bebe la lluvia mirando al cielo,
 // se acerca a mostrarte sus dientes (el teléfono vibra), come carne y ruge.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
+import {armar} from '../ra-comun/armar.js?v=5';
 
 let gi = null, giG = null, rexG = null, rex = null, meatG = null, busy = false;
 const say = t => ra.msg(t);
@@ -112,3 +113,6 @@ function command(c) {
     case 'meat': case 'eat': ra.ask('carne', 'Toca el piso donde quieres poner la carne'); break;
   }
 }
+
+// Armar el esqueleto y volver a la vida (ra-comun/armar.js)
+armar(ra, {"v": 2, "nombre": "Gigantosaurio", "shake": "Sacudir", "call": "Rugido", "callSnd": "call", "labels": {}});

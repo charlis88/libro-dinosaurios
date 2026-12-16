@@ -1,5 +1,6 @@
 // Triceratops en realidad aumentada: come helechos donde el niño los pone, embiste un tronco, muestra la gola, brama y descansa.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
+import {armar} from '../ra-comun/armar.js?v=5';
 
 let tri = null, triG = null, busy = false, fernTex = null, log = null;
 const say = t => ra.msg(t);
@@ -106,3 +107,6 @@ function command(c) {
     case 'frill': frill(); break;
   }
 }
+
+// Armar el esqueleto y volver a la vida (ra-comun/armar.js)
+armar(ra, {"v": 2, "nombre": "Triceratops", "shake": "Gola", "call": "Bramido", "callSnd": "bram", "labels": {"brazos": "Patas delanteras", "patas": "Patas traseras"}});

@@ -1,5 +1,6 @@
 // Estegosaurio en realidad aumentada: come plantas bajas donde el niño las pone, da coletazos con las púas de su cola a lo que pongas detrás, brama y descansa.
 import {RA, THREE, rnd, angTo} from '../ra-comun/core.js';
+import {armar} from '../ra-comun/armar.js?v=5';
 
 let steg = null, stegG = null, busy = false, plantTex = null;
 const say = t => ra.msg(t);
@@ -97,3 +98,6 @@ function command(c) {
     case 'tail': ra.ask('coletazo', 'Toca el piso donde quieres poner el tronco'); break;
   }
 }
+
+// Armar el esqueleto y volver a la vida (ra-comun/armar.js)
+armar(ra, {"v": 2, "nombre": "Estegosaurio", "shake": "Coletazo", "call": "Bramido", "callSnd": "bram", "labels": {"brazos": "Patas delanteras", "patas": "Patas traseras"}});

@@ -1,6 +1,7 @@
 // Pteranodon en realidad aumentada: un reptil volador de 7 metros de alas que flota en el aire, vuela en círculos,
 // se lanza en picada para atrapar el pez que pones en el piso, aletea fuerte (el teléfono vibra) y chilla.
 import {RA, THREE, rnd, attach, detach} from '../ra-comun/core.js';
+import {armar} from '../ra-comun/armar.js?v=5';
 
 let low = false, pt = null, ptG = null, busy = false, fl = null, fishTex = null, nextTrip = 18;
 const say = t => ra.msg(t);
@@ -126,3 +127,6 @@ function command(c) {
     case 'fish': case 'eat': ra.ask('pez', 'Toca el piso donde quieres poner el pez'); break;
   }
 }
+
+// Armar el esqueleto y volver a la vida (ra-comun/armar.js)
+armar(ra, {"v": 2, "nombre": "Pteranodon", "shake": null, "call": "Chillido", "callSnd": "call", "labels": {"alas": "Alas"}});
