@@ -354,7 +354,7 @@ function fosMove(p){const F=G.fos;if(!F||F.opts&&F.pick==='ok')return;const b=fo
   if(!F.snd||G.t-F.snd>.11){F.snd=G.t;tone(rr(140,210),rr(90,130),.06,'sawtooth',.012)}
   for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const cx=Math.floor(u/20)+i,cy=Math.floor(v/20)+j;if(cx>=0&&cx<24&&cy>=0&&cy<14&&Math.hypot(i,j)<=2.1&&!F.cells[cy*24+cx]){F.cells[cy*24+cx]=1;F.clean++}}
   if(Math.random()<.3)G.parts.push({x:p.x,y:p.y,vx:rr(-140,140),vy:rr(-200,-60),t:0,k:'dust',r:rr(6,12)});
-  if(!F.opts&&F.clean/336>.42){F.opts=[{k:'rex',n:'Tiranosaurio'},{k:'braq',n:'Braquiosaurio'},{k:'tri',n:'Triceratops'}];F.ot=G.t;say(32,true)}}
+  if(!F.opts&&F.clean/336>.8){F.opts=[{k:'rex',n:'Tiranosaurio'},{k:'braq',n:'Braquiosaurio'},{k:'tri',n:'Triceratops'}];F.ot=G.t;say(32,true)}}
 function fosOptLay(){const v=orient==='v',b=fosLay();if(v){const w=W*.29,h=w*1.05,y=b.y+b.h+40;return G.fos.opts.map((o,i)=>({...o,x:W*.04+i*(w+W*.035),y,w,h}))}const w=W*.2,h=H*.27,y=b.y+b.h+26;return G.fos.opts.map((o,i)=>({...o,x:W/2+(i-1)*(w+30)-w/2,y,w,h}))}
 function fosTap(p){const F=G.fos;if(!F||!F.opts||F.pick==='ok')return;for(const c of fosOptLay()){if(p.x>c.x&&p.x<c.x+c.w&&p.y>c.y&&p.y<c.y+c.h){
   if(c.k==='braq'){F.pick='ok';F.okT=G.t;star(c.x+c.w/2,c.y);sfx('premio',.9);say(34,true);playRevive()}
@@ -371,7 +371,7 @@ function drawFossil(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0
   if(F.opts)for(const c of fosOptLay()){const bad=F.bad===c.k&&G.t-F.badT<.5,dx=bad?Math.sin((G.t-F.badT)*50)*8:0,ok=F.pick==='ok'&&c.k==='braq';ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=12;ctx.fillStyle=ok?'#d9f5c9':bad?'#ffe0d6':'#fffaf0';ctx.beginPath();ctx.roundRect(c.x+dx,c.y,c.w,c.h,20);ctx.fill();ctx.restore();
     const qi=IM['opt_'+c.k];if(qi&&qi.width){const m=Math.min(c.w*.86/qi.width,c.h*.62/qi.height),w=qi.width*m,h=qi.height*m;ctx.drawImage(qi,c.x+dx+(c.w-w)/2,c.y+c.h*.08+(c.h*.62-h)/2,w,h)}
     ctx.font=`800 ${orient==='v'?30:30}px "Baloo 2", Arial`;ctx.textAlign='center';ctx.fillStyle='#6b4a1c';ctx.fillText(c.n,c.x+dx+c.w/2,c.y+c.h*.88)}
-  const sc=orient==='v'?1.25:1;if(!F.opts){ctx.font=`800 ${Math.round(32*sc)}px "Baloo 2", Arial`;ctx.textAlign='right';ctx.lineWidth=6;ctx.strokeStyle='#1d1a16';ctx.fillStyle='#ffe28a';const t='🦴 '+Math.min(100,Math.round(F.clean/336/.42*100))+'%';ctx.strokeText(t,W-26,orient==='v'?190:H-40);ctx.fillText(t,W-26,orient==='v'?190:H-40)}
+  const sc=orient==='v'?1.25:1;if(!F.opts){ctx.font=`800 ${Math.round(32*sc)}px "Baloo 2", Arial`;ctx.textAlign='right';ctx.lineWidth=6;ctx.strokeStyle='#1d1a16';ctx.fillStyle='#ffe28a';const t='🦴 '+Math.min(100,Math.round(F.clean/336/.8*100))+'%';ctx.strokeText(t,W-26,orient==='v'?190:H-40);ctx.fillText(t,W-26,orient==='v'?190:H-40)}
   caption();drawPops()}
 // ---------- the timeline ----------
 function tlLayout(){const v=orient==='v';const y=v?H*.38:H*.36,x0=W*.18,x1=W*.82;
@@ -538,6 +538,6 @@ window.__game={cur,get G(){return G},step,render,start,setOrient,ctxBtn,tapPlant
 
 </script>
 <script>window.ETAPAS={"huesos": {"img": "etapas/esqueleto.webp?v=1", "piezas": 4, "segundos": 10, "voz": {"go": 36, "fail": 37, "ok": 38}, "cortes": [0, 0.35, 0.56, 0.8, 1]}, "fosil": null};</script>
-<script src="../comun/etapas.js?v=2"></script>
+<script src="../comun/etapas.js?v=3"></script>
 </body>
 </html>

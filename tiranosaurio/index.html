@@ -323,7 +323,7 @@ function digBrush(px,py){const D=DG,r=D.r;const lx=px-r.x,ly=py-r.y,rad=orient==
   for(let j=0;j<18;j++)for(let i=0;i<32;i++){const cx=(i+.5)/32*r.w,cy=(j+.5)/18*r.h;if(Math.hypot(cx-lx,cy-ly)<rad*.6){const k=j*32+i;if(D.grid[k]<3){D.grid[k]++;if(D.grid[k]===3)D.cleared++}}}
   if(G.t-D.lastS>.3){D.lastS=G.t;sfx('brush',.7,rr(.9,1.15))}
   if(Math.random()<.5)G.parts.push({x:px+rr(-20,20),y:py,vx:rr(-160,160),vy:rr(-160,-40),t:0,k:'sand',r:rr(2,5)});
-  if(D.ph==='brush'&&D.cleared/(32*18)>.6){D.ph='reveal';sfx('premio',.7);say(40,true);
+  if(D.ph==='brush'&&D.cleared/(32*18)>.8){D.ph='reveal';sfx('premio',.7);say(40,true);
     const names=['Triceratops','Estegosaurio','Velociraptor'].sort(()=>Math.random()-.5);D.opts=names}}
 function digOptRects(){const D=DG,n=3,bw=orient==='v'?W*.8:W*.26,bh=orient==='v'?110:96,gap=orient==='v'?26:34;
   return D.opts.map((s,i)=>orient==='v'?{s,x:W/2-bw/2,y:D.r.y+D.r.h+50+i*(bh+gap),w:bw,h:bh}:{s,x:W/2-(bw*3+gap*2)/2+i*(bw+gap),y:D.r.y+D.r.h+24,w:bw,h:bh})}
@@ -346,7 +346,7 @@ function drawDig(){if(DG.video){drawRevive();return}const D=DG,r=D.r;
   if(D.ph!=='brush')D.fade=Math.min(1,D.fade+1/40);
   ctx.globalAlpha=1-D.fade;ctx.drawImage(D.c,r.x,r.y,r.w,r.h);ctx.globalAlpha=1;
   // progress
-  const u=Math.min(1,D.cleared/(32*18)/.6),bw=orient==='v'?W*.7:W*.4,by=r.y-48;ctx.fillStyle='rgba(255,250,240,.9)';ctx.beginPath();ctx.roundRect(W/2-bw/2,by,bw,24,12);ctx.fill();ctx.fillStyle='#e0a33a';ctx.beginPath();ctx.roundRect(W/2-bw/2+3,by+3,(bw-6)*u,18,9);ctx.fill();
+  const u=Math.min(1,D.cleared/(32*18)/.8),bw=orient==='v'?W*.7:W*.4,by=r.y-48;ctx.fillStyle='rgba(255,250,240,.9)';ctx.beginPath();ctx.roundRect(W/2-bw/2,by,bw,24,12);ctx.fill();ctx.fillStyle='#e0a33a';ctx.beginPath();ctx.roundRect(W/2-bw/2+3,by+3,(bw-6)*u,18,9);ctx.fill();
   ctx.font=`800 ${orient==='v'?30:26}px "Baloo 2", Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#1d1a16';ctx.fillText(D.ph==='brush'?'¡Limpia el fósil!':'¡Fósil descubierto!',W/2,by+13);
   drawParts();
   // the hand with the brush

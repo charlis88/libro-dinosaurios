@@ -146,7 +146,7 @@
     if (!S.snd || performance.now() - S.snd > 110) { S.snd = performance.now(); sfx(rr(140, 210), rr(90, 130), .06, 'sawtooth', .012); }
     for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const cx = Math.floor(u / 20) + i, cy = Math.floor(v / 20) + j; if (cx >= 0 && cx < 24 && cy >= 0 && cy < 14 && Math.hypot(i, j) <= 2.1 && !S.cells[cy * 24 + cx]) { S.cells[cy * 24 + cx] = 1; S.clean++; } }
     if (Math.random() < .35) S.parts.push({ x: p.x, y: p.y, vx: rr(-140, 140), vy: rr(-200, -60), t: 0, r: rr(3, 7) });
-    if (!S.opts && S.clean / 336 > .5) {
+    if (!S.opts && S.clean / 336 > .8) {
       const c = cfg().fosil; S.opts = [c.nombre, ...c.otros].map((n, i) => ({ n, ok: i === 0 })).sort(() => Math.random() - .5);
       sfx(520, 900, .25, 'triangle', .08); say(c.voz.pregunta);
     }
@@ -184,7 +184,7 @@
     ctx.save(); ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 16); ctx.clip(); if (S.pick) ctx.globalAlpha = Math.max(0, 1 - (performance.now() - S.okT) / 500); else if (S.opts) ctx.globalAlpha = .25; ctx.drawImage(S.sand, b.x, b.y, b.w, b.h); ctx.restore(); ctx.globalAlpha = 1;
     ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.roundRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8, 18); ctx.stroke();
     // progress
-    if (!S.opts) { const u = Math.min(1, S.clean / 336 / .5), bw = v ? W * .7 : W * .4, by = b.y - 46; ctx.fillStyle = 'rgba(255,250,240,.9)'; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, by, bw, 26, 13); ctx.fill(); ctx.fillStyle = '#e0a33a'; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2 + 3, by + 3, (bw - 6) * u, 20, 10); ctx.fill();
+    if (!S.opts) { const u = Math.min(1, S.clean / 336 / .8), bw = v ? W * .7 : W * .4, by = b.y - 46; ctx.fillStyle = 'rgba(255,250,240,.9)'; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, by, bw, 26, 13); ctx.fill(); ctx.fillStyle = '#e0a33a'; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2 + 3, by + 3, (bw - 6) * u, 20, 10); ctx.fill();
       ctx.font = `800 ${v ? 28 : 24}px "Baloo 2", Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#1d1a16'; ctx.fillText('🖌️ ¡Limpia el fósil!', W / 2, by + 14); ctx.textBaseline = 'alphabetic'; }
     // brush hint
     const now = performance.now(), act = S.bt && now - S.bt < 400;
