@@ -69,7 +69,7 @@
         const pcs = c.piezas.map(p => ({ ...p, im: img(p.img) }));
         const slots = v ? [[.22, .66], [.5, .69], [.78, .66], [.22, .84], [.5, .87], [.78, .84]] : [[.1, .8], [.28, .84], [.46, .8], [.64, .84], [.82, .8], [.92, .62]];
         const sc2 = sc * iw / (c.W || iw);
-        S.pieces = pcs.sort(() => Math.random() - .5).map((p, i) => ({ k: i, im: p.im, w: p.w * sc2, h: p.h * sc2, tx: ox + p.x * sc2, ty: oy + p.y * sc2, x: W * slots[i % 6][0] - p.w * sc2 / 2, y: H * slots[i % 6][1] - p.h * sc2 / 2, ok: false }));
+        S.pieces = pcs.sort(() => Math.random() - .5).map((p, i) => ({ k: i, im: p.im, w: p.w * sc2, h: p.h * sc2, tx: ox + p.x * sc2, ty: oy + p.y * sc2, x: Math.max(6, Math.min(W - p.w * sc2 - 6, W * slots[i % 6][0] - p.w * sc2 / 2)), y: Math.min(H - p.h * sc2 - 6, H * slots[i % 6][1] - p.h * sc2 / 2), ok: false }));
       } else {
       const n = c.piezas || 5, cuts = c.cortes || Array.from({ length: n + 1 }, (_, i) => i / n);
       const slots = v ? [[.22, .66], [.5, .69], [.78, .66], [.22, .84], [.5, .87], [.78, .84]] : [[.1, .8], [.28, .84], [.46, .8], [.64, .84], [.82, .8], [.92, .62]];
