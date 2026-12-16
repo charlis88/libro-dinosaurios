@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Arma el esqueleto del Compsognathus</title>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.163.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.163.0/examples/jsm/"}}</script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2a2118;font-family:"Baloo 2",system-ui,Arial,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+canvas{display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+#top{position:absolute;top:10px;left:0;right:0;text-align:center;padding:0 12px}
+#title{font-size:22px;font-weight:800;color:#ffd98a;text-shadow:0 2px 6px #000}
+#msg{margin-top:6px;font-size:17px;font-weight:700;text-shadow:0 2px 6px #000;min-height:24px}
+#count{display:inline-block;margin-top:6px;background:rgba(0,0,0,.45);border-radius:20px;padding:2px 14px;font-weight:800;font-size:18px}
+#tray{position:absolute;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 8px;pointer-events:auto}
+.p{width:30vw;max-width:150px;height:84px;border:0;border-radius:16px;background:rgba(40,28,16,.85);box-shadow:0 0 14px rgba(255,200,110,.55) inset,0 3px 10px rgba(0,0,0,.5);color:#ffe7b8;font:800 14px "Baloo 2",Arial;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.p img{max-width:90%;max-height:52px;object-fit:contain;filter:drop-shadow(0 0 4px rgba(255,210,130,.8))}
+.p.done{opacity:.25}
+#start{position:absolute;left:50%;transform:translateX(-50%);bottom:200px;pointer-events:auto;border:0;border-radius:30px;padding:14px 26px;background:#ffb52e;color:#3a2200;font:800 20px "Baloo 2",Arial;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#exit{position:absolute;top:10px;right:10px;pointer-events:auto;border:0;border-radius:50%;width:44px;height:44px;background:#fff;font-size:20px;display:none}
+.hide{display:none!important}
+#win{position:absolute;left:50%;top:30%;width:90%;transform:translate(-50%,-50%);font-size:34px;font-weight:900;color:#ffd98a;text-shadow:0 3px 10px #000;text-align:center;display:none}
+</style></head><body>
+<div id="ui">
+  <div id="top"><div id="title">🦴 Arma el esqueleto del Compsognathus</div><div id="msg">Toca un hueso para ponerlo en su lugar</div><div id="count">0 / 6</div></div>
+  <div id="win">¡Lo armaste! 🎉<br><span style="font-size:20px">Camina alrededor para verlo</span><br><button onclick="location.reload()" style="pointer-events:auto;margin-top:10px;border:0;border-radius:24px;padding:8px 20px;background:#fff;color:#3a2200;font:800 18px Arial">🔄 Otra vez</button></div>
+  <button id="start">📷 Armarlo en mi cuarto</button>
+  <button id="exit">✕</button>
+  <div id="tray"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=id=>document.getElementById(id);
+const PIEZAS=[['craneo','Cráneo'],['cuello','Cuello'],['costillas','Costillas'],['brazos','Brazos'],['patas','Patas'],['cola','Cola']];
+const inApp=/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|Claude/.test(navigator.userAgent);
+
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.xr.enabled=true;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x2a2118);
+const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.01,50);camera.position.set(-.35,.55,innerWidth<innerHeight?2.3:1.4);
+scene.add(new THREE.HemisphereLight(0xfff4e0,0x5a4632,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(1.5,3,1.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5});scene.add(sun);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.18,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.49;controls.minDistance=.4;controls.maxDistance=4;
+
+const world=new THREE.Group();scene.add(world);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(1.1,48),new THREE.MeshStandardMaterial({color:0x6b5537,roughness:1}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;world.add(floor);
+const shadowFloor=new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.ShadowMaterial({opacity:.35}));shadowFloor.rotation.x=-Math.PI/2;shadowFloor.receiveShadow=true;shadowFloor.visible=false;world.add(shadowFloor);
+
+let pieces={},placed=0,ready=false;
+// sounds
+let ac;function snd(f1,f2,d,type='triangle',v=.15){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+d);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+new GLTFLoader().load('esqueleto.glb?v=1',g=>{
+  const root=g.scene;root.rotation.y=-Math.PI/2;   // de lado: cabeza a la izquierda
+  world.add(root);
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true}});
+  for(const [k] of PIEZAS){
+    const node=root.getObjectByName(k);if(!node)continue;
+    // fantasma: copia transparente
+    const ghost=node.clone();ghost.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshBasicMaterial({color:0xffe2a8,transparent:true,opacity:.13,depthWrite:false});o.castShadow=false}});
+    root.add(ghost);
+    node.visible=false;
+    pieces[k]={node,home:node.position.clone(),homeQ:node.quaternion.clone(),t:-1};
+  }
+  ready=true;buildTray();
+},undefined,e=>{$('msg').textContent='❌ No se pudo cargar el esqueleto'});
+
+function buildTray(){
+  const tr=$('tray');tr.innerHTML='';
+  for(const [k,name] of [...PIEZAS].sort(()=>Math.random()-.5)){
+    const b=document.createElement('button');b.className='p';b.innerHTML=`<img src="hueso-${k}.webp?v=1"><span>${name}</span>`;
+    b.onclick=()=>place(k,b);tr.appendChild(b);
+  }
+}
+function place(k,b){
+  const p=pieces[k];if(!p||p.t>=0||b.classList.contains('done'))return;
+  b.classList.add('done');p.t=0;p.node.visible=true;
+  // empieza arriba y girado, y vuela a su lugar
+  p.from=p.home.clone().add(new THREE.Vector3((Math.random()-.5)*.6,.9,(Math.random()-.5)*.6));
+  p.fromQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random()*2,Math.random()*2,Math.random()*2));
+  snd(500,900,.15);
+}
+function landed(k){
+  placed++;$('count').textContent=placed+' / 6';snd(220,110,.12,'square',.12);setTimeout(()=>snd(880,1320,.12),90);
+  if(navigator.vibrate)navigator.vibrate(40);
+  if(placed===6){$('win').style.display='block';$('msg').textContent='';[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,f,.25),i*140))}
+}
+const ease=t=>1-Math.pow(1-t,3);
+let last=performance.now();
+renderer.setAnimationLoop((t,frame)=>{
+  const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const k in pieces){const p=pieces[k];if(p.t<0||p.t>=1)continue;
+    p.t=Math.min(1,p.t+dt/1.1);const e=ease(p.t);
+    p.node.position.lerpVectors(p.from,p.home,e);p.node.position.y+=Math.sin(e*Math.PI)*.15;
+    p.node.quaternion.slerpQuaternions(p.fromQ,p.homeQ,e);
+    if(p.t>=1)landed(k);}
+  if(frame)arFrame(frame);else controls.update();
+  renderer.render(scene,camera);
+});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+// ---------- cámara (Android, Chrome) ----------
+let hitSource=null,arPlaced=false;
+const reticle=new THREE.Mesh(new THREE.RingGeometry(.08,.11,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffd98a}));reticle.visible=false;reticle.matrixAutoUpdate=false;scene.add(reticle);
+$('start').onclick=async()=>{
+  if(inApp){$('msg').textContent='⚠️ Copia el enlace y ábrelo en Chrome para usar la cámara.';return}
+  const ok=navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar').catch(()=>false);
+  if(!ok){$('msg').textContent='Este teléfono no abre la cámara aquí. Puedes armarlo en la pantalla.';return}
+  const session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','local-floor'],optionalFeatures:['dom-overlay'],domOverlay:{root:$('ui')}}).catch(e=>{$('msg').textContent='❌ No se pudo abrir la cámara';return null});
+  if(!session)return;
+  renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(session);
+  scene.background=null;floor.visible=false;shadowFloor.visible=true;world.visible=false;
+  $('start').classList.add('hide');$('exit').style.display='block';$('tray').classList.add('hide');
+  $('msg').textContent='📱 Mueve el teléfono despacio mirando el piso';
+  const viewer=await session.requestReferenceSpace('viewer');hitSource=await session.requestHitTestSource({space:viewer});
+  session.addEventListener('select',()=>{if(!arPlaced&&reticle.visible){
+    world.position.setFromMatrixPosition(reticle.matrix);
+    const cp=new THREE.Vector3();renderer.xr.getCamera().getWorldPosition(cp);
+    world.rotation.y=Math.atan2(cp.x-world.position.x,cp.z-world.position.z);  // de lado frente al niño
+    world.visible=true;arPlaced=true;reticle.visible=false;$('tray').classList.remove('hide');
+    $('msg').textContent='Toca un hueso para ponerlo en su lugar';snd(400,800,.15)}});
+  session.addEventListener('end',()=>location.reload());
+};
+$('exit').onclick=()=>renderer.xr.getSession()&&renderer.xr.getSession().end();
+function arFrame(frame){
+  if(!hitSource||arPlaced)return;
+  const hits=frame.getHitTestResults(hitSource);
+  if(hits.length){const pose=hits[0].getPose(renderer.xr.getReferenceSpace());reticle.visible=true;reticle.matrix.fromArray(pose.transform.matrix);$('msg').textContent='👆 Toca la pantalla para ponerlo en el piso'}
+  else reticle.visible=false;
+}
+</script>
+</body></html>
