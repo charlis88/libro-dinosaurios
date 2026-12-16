@@ -193,6 +193,7 @@ const STORY=[
   {gap:4400,stop:'hunt',line:5},
   {gap:2600,stop:'carcass',line:8,ents:[{k:'ptero',dx:560}]},
   {gap:2600,night:1,lines:[11],ents:[{k:'rock',dx:1300}]},
+  {gap:3600,stop:'huesos'},
   {gap:3600,stop:'boss',line:12},
   {gap:1000,stop:'storm',line:15},
 ];
@@ -482,7 +483,7 @@ window.__game={cur,get G(){return G},step,render,start,setOrient,ctxBtn,jump,duc
 })();
 
 </script>
-<script>window.ETAPAS={"huesos": null, "fosil": {"img": "etapas/fosil.jpg?v=1", "video": "etapas/revive.mp4?v=2", "nombre": "Estegosaurio", "otros": ["Braquiosaurio", "Argentinosaurio"], "voz": {"intro": 28, "pregunta": 29, "no": 30, "correcto": 31}}};</script>
+<script>window.ETAPAS={"huesos": {"img": "etapas/esqueleto.webp?v=2", "piezas": 5, "segundos": 10, "voz": {"go": 25, "fail": 26, "ok": 27}}, "fosil": {"img": "etapas/fosil.jpg?v=1", "video": "etapas/revive.mp4?v=2", "nombre": "Estegosaurio", "otros": ["Braquiosaurio", "Argentinosaurio"], "voz": {"intro": 28, "pregunta": 29, "no": 30, "correcto": 31}}};</script>
 <script src="../comun/etapas.js?v=3"></script>
 </body>
 </html>
