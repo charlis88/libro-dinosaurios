@@ -1,7 +1,7 @@
 // Compsognathus en realidad aumentada: pequeñito (1 metro, casi todo cola). Persigue y atrapa una lagartija que corre por el piso,
 // te sigue como una mascota, corre rapidísimo a tu alrededor, se sienta y pía.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js';
+import {armar} from '../ra-comun/armar.js?v=2';
 
 let co = null, coG = null, busy = false, lizTex = null, stepPh = 0, follow = null;
 const say = t => ra.msg(t);
