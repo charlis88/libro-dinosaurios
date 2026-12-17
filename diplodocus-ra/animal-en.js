@@ -1,6 +1,7 @@
 // Diplodocus en realidad aumentada: chasquea su cola como un látigo (el teléfono vibra), baja el cuello larguísimo para comer
 // los helechos que pones, se traga piedras para hacer la digestión y lanza su llamado.
 import {RA, THREE, rnd} from '../ra-comun/core-en.js';
+import {armar} from '../ra-comun/armar.js?v=7';
 
 let dp = null, dpG = null, busy = false, fernTex = null, stepPh = 0;
 const say = t => ra.msg(t);
@@ -99,3 +100,6 @@ function command(c) {
     case 'stone': ra.ask('piedra', 'Tap the floor where you want to put the stone'); break;
   }
 }
+
+// Build the skeleton and bring it back to life (ra-comun/armar.js)
+armar(ra, {"v": 2, "en": true, "nombre": "Diplodocus", "shake": "Latigo", "call": "Llamado", "callSnd": "call", "labels": {"brazos": "Front legs", "patas": "Back legs"}});

@@ -1,6 +1,7 @@
 // Braquiosaurio en realidad aumentada: estira el cuello hasta la copa del árbol que el niño pone, baja la cabeza para saludarte,
 // da pisotones que hacen temblar el teléfono y lanza su llamado grave.
 import {RA, THREE, rnd} from '../ra-comun/core-en.js';
+import {armar} from '../ra-comun/armar.js?v=7';
 
 let bq = null, bqG = null, busy = false, treeTex = null, stepPh = 0;
 const say = t => ra.msg(t);
@@ -106,3 +107,6 @@ function command(c) {
     case 'stomp': stomp(); break;
   }
 }
+
+// Build the skeleton and bring it back to life (ra-comun/armar.js)
+armar(ra, {"v": 2, "en": true, "nombre": "Brachiosaurus", "shake": "Alcanzar", "call": "Llamado", "callSnd": "call", "labels": {"brazos": "Front legs", "patas": "Back legs"}});

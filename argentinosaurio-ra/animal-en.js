@@ -1,6 +1,7 @@
 // Argentinosaurio en realidad aumentada: el gigante más largo. Se pone al lado de un autobús para comparar,
 // baja la cabeza a mirar un huevo del tamaño de un melón, come helechos del piso, da pisotones (el teléfono vibra) y llama.
 import {RA, THREE, rnd} from '../ra-comun/core-en.js';
+import {armar} from '../ra-comun/armar.js?v=7';
 
 let ag = null, agG = null, busy = false, busTex = null, stepPh = 0, bus = null, egg = null;
 const say = t => ra.msg(t);
@@ -107,3 +108,6 @@ function command(c) {
     case 'stomp': stomp(); break;
   }
 }
+
+// Build the skeleton and bring it back to life (ra-comun/armar.js)
+armar(ra, {"v": 2, "en": true, "nombre": "Argentinosaurus", "shake": "Alcanzar", "call": "Llamado", "callSnd": "call", "labels": {"brazos": "Front legs", "patas": "Back legs"}});

@@ -1,6 +1,7 @@
 // Mosasaurio en realidad aumentada: un reptil marino de 12 metros que nada por el aire como en el mar (con burbujas y rayos de luz),
 // persigue y muerde el pez que sueltas, sube a respirar soplando aire, da coletazos (el teléfono vibra) y gruñe.
 import {RA, THREE, rnd, attach, detach} from '../ra-comun/core-en.js';
+import {armar} from '../ra-comun/armar.js?v=7';
 import {flyer} from '../ra-comun/vuelo.js';
 import {sea} from '../ra-comun/mar.js';
 
@@ -129,3 +130,6 @@ function command(c) {
     case 'sit': case 'lie': say('🌊 It lived in the sea! It almost never left the water.'); break;
   }
 }
+
+// Build the skeleton and bring it back to life (ra-comun/armar.js)
+armar(ra, {"v": 2, "en": true, "nombre": "Mosasaurus", "shake": "Sacudir", "call": "Morder", "callSnd": "rugido", "labels": {"brazos": "Front flippers", "patas": "Back flippers"}, "antes": () => ra.setScale(SMALL)});

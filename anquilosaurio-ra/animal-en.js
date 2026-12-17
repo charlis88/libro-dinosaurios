@@ -1,6 +1,7 @@
 // Anquilosaurio en realidad aumentada: el niño le lanza cosas y él se voltea y las batea con el mazo de su cola;
 // escarba raíces donde el niño las pone, se agacha con su armadura y brama.
 import {RA, THREE, rnd} from '../ra-comun/core-en.js';
+import {armar} from '../ra-comun/armar.js?v=7';
 
 let ak = null, akG = null, busy = false, rootTex = null, stepPh = 0, kind = 0;
 const say = t => ra.msg(t);
@@ -127,3 +128,6 @@ function command(c) {
     case 'tail': club(); break;
   }
 }
+
+// Build the skeleton and bring it back to life (ra-comun/armar.js)
+armar(ra, {"v": 2, "en": true, "nombre": "Ankylosaurus", "shake": "Mazo", "call": "Bramido", "callSnd": "bellow", "labels": {"brazos": "Front legs", "patas": "Back legs"}});

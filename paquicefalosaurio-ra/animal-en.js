@@ -1,6 +1,7 @@
 // Paquicefalosaurio en realidad aumentada: un rival aparece donde tocas y los dos chocan sus cascos (el teléfono vibra),
 // embiste una roca que pones en el piso y la hace rodar, brama y corre alrededor del niño.
 import {RA, THREE, rnd} from '../ra-comun/core-en.js';
+import {armar} from '../ra-comun/armar.js?v=7';
 
 let pa = null, paG = null, rivG = null, riv = null, busy = false, stepPh = 0, rock = null;
 const say = t => ra.msg(t);
@@ -112,3 +113,6 @@ function command(c) {
     case 'rock': ra.ask('roca', 'Tap the floor where you want to put the rock'); break;
   }
 }
+
+// Build the skeleton and bring it back to life (ra-comun/armar.js)
+armar(ra, {"v": 2, "en": true, "nombre": "Pachycephalosaurus", "shake": "Sacudir", "call": "Bramido", "callSnd": "call", "labels": {}});

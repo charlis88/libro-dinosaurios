@@ -1,6 +1,7 @@
 // Dilofosaurio en realidad aumentada: persigue y atrapa una libélula gigante que vuela por tu cuarto,
 // come el pez que pones en el piso, luce sus dos crestas (cambian de color), llama y corre alrededor del niño.
 import {RA, THREE, rnd, attach, detach} from '../ra-comun/core-en.js';
+import {armar} from '../ra-comun/armar.js?v=7';
 
 let di = null, diG = null, busy = false, flyTex = null, fishTex = null, hues = [0, .55, .08, .75, .33], hueI = 0, mats = [];
 const say = t => ra.msg(t);
@@ -104,3 +105,6 @@ function command(c) {
     case 'crest': crests(); break;
   }
 }
+
+// Build the skeleton and bring it back to life (ra-comun/armar.js)
+armar(ra, {"v": 2, "en": true, "nombre": "Dilophosaurus", "shake": "Sacudir", "call": "Llamado", "callSnd": "call", "labels": {}});

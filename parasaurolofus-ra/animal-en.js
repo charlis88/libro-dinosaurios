@@ -1,6 +1,7 @@
 // Parasaurolofus en realidad aumentada: sopla por su cresta, llama a su cría (que aparece donde el niño toca y corre hacia ella),
 // come las plantas que el niño pone y corre alrededor del niño.
 import {RA, THREE, rnd} from '../ra-comun/core-en.js';
+import {armar} from '../ra-comun/armar.js?v=7';
 
 let pa = null, paG = null, babyG = null, baby = null, busy = false, plantTex = null, stepPh = 0;
 const say = t => ra.msg(t);
@@ -105,3 +106,6 @@ function command(c) {
     case 'eat': case 'plant': ra.ask('planta', 'Tap the floor where you want to put the plants'); break;
   }
 }
+
+// Build the skeleton and bring it back to life (ra-comun/armar.js)
+armar(ra, {"v": 2, "en": true, "nombre": "Parasaurolophus", "shake": null, "call": "Llamado", "callSnd": "call", "labels": {"brazos": "Front legs", "patas": "Back legs"}});

@@ -1,5 +1,6 @@
 // Velociraptor in augmented reality: carrera a tu lado (velocidad real), caza un ratón donde el niño lo suelta, salta, patea con su garra, se sienta.
 import {RA, THREE, rnd, angTo} from '../ra-comun/core-en.js';
+import {armar} from '../ra-comun/armar.js?v=7';
 
 let vel = null, velG = null, mouseG = null, busy = false, mouse = null;
 const say = t => ra.msg(t);
@@ -99,3 +100,6 @@ function command(c) {
     case 'kick': kick(); break;
   }
 }
+
+// Build the skeleton and bring it back to life (ra-comun/armar.js)
+armar(ra, {"v": 2, "en": true, "nombre": "Velociraptor", "shake": "Acecho", "call": "Grito", "callSnd": "call", "labels": {}});
