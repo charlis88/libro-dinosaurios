@@ -1,7 +1,7 @@
 // Mosasaurio en realidad aumentada: un reptil marino de 12 metros que nada por el aire como en el mar (con burbujas y rayos de luz),
 // persigue y muerde el pez que sueltas, sube a respirar soplando aire, da coletazos (el teléfono vibra) y gruñe.
 import {RA, THREE, rnd, attach, detach} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=5';
+import {armar} from '../ra-comun/armar.js?v=6';
 import {flyer} from '../ra-comun/vuelo.js';
 import {sea} from '../ra-comun/mar.js';
 

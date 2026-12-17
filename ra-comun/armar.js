@@ -105,7 +105,7 @@ export function armar(ra, o = {}) {
     const tr = $('armTray'); tr.innerHTML = '';
     for (const k of names.sort(() => Math.random() - .5)) { const b = document.createElement('button'); b.className = 'p';
       b.innerHTML = `<img src="hueso-${k}.webp?v=${o.v}" onerror="this.remove()"><span>${(o.labels || {})[k] || NOMBRES[k] || k}</span>`; b.onclick = () => putPiece(k, b); tr.appendChild(b) }
-    hideRA(true); show('armTop', true); show('armTray', true); if (ra.renderer.xr.isPresenting) show('armTouch', true);
+    hideRA(true); show('armTop', true); show('armTray', true); if ((ra.renderer.xr.isPresenting || ra.eight)) show('armTouch', true);
     snd(400, 800, .15);
   };
   function putPiece(k, b) { const q = S.pieces[k]; if (!q || q.t >= 0) return; b.classList.add('done'); q.t = 0; q.node.visible = true;
@@ -113,7 +113,7 @@ export function armar(ra, o = {}) {
     q.fromQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 2, Math.random() * 2, Math.random() * 2)); snd(500, 900, .15) }
   function landed() { S.placed++; $('armCount').textContent = S.placed + ' / ' + S.total; snd(220, 110, .12, 'square', .12); setTimeout(() => snd(880, 1320, .12), 90); navigator.vibrate && navigator.vibrate(40);
     if (S.placed === S.total) { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => snd(f, f, .25), i * 140)); for (const g of S.ghosts) g.visible = false;
-      $('armHint').innerHTML = '¡Lo armaste! 🎉<br>' + (ra.renderer.xr.isPresenting ? '☝️ Súbelo, gíralo y ábrelo con dos dedos para verlo de cerca' : '👀 Gíralo con el dedo para verlo de cerca');
+      $('armHint').innerHTML = '¡Lo armaste! 🎉<br>' + ((ra.renderer.xr.isPresenting || ra.eight) ? '☝️ Súbelo, gíralo y ábrelo con dos dedos para verlo de cerca' : '👀 Gíralo con el dedo para verlo de cerca');
       show('armTray', false); setTimeout(() => show('armLife', true), 900) } }
   $('armLife').onclick = () => { show('armLife', false); startLife() };
 

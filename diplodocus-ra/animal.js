@@ -1,7 +1,7 @@
 // Diplodocus en realidad aumentada: chasquea su cola como un látigo (el teléfono vibra), baja el cuello larguísimo para comer
 // los helechos que pones, se traga piedras para hacer la digestión y lanza su llamado.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=5';
+import {armar} from '../ra-comun/armar.js?v=6';
 
 let dp = null, dpG = null, busy = false, fernTex = null, stepPh = 0;
 const say = t => ra.msg(t);
