@@ -6,6 +6,7 @@
 import {THREE} from './core.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
+const NOMBRES_EN = {craneo: 'Skull', cuello: 'Neck', costillas: 'Ribs', brazos: 'Arms', patas: 'Legs', cola: 'Tail', aletas: 'Flippers', alas: 'Wings', placas: 'Plates', cuernos: 'Horns'};
 const NOMBRES = {craneo: 'Cráneo', cuello: 'Cuello', costillas: 'Costillas', brazos: 'Brazos', patas: 'Patas', cola: 'Cola', aletas: 'Aletas', alas: 'Alas', placas: 'Placas', cuernos: 'Cuernos'};
 const $ = id => document.getElementById(id);
 const NOISE = `float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -36,7 +37,7 @@ export function armar(ra, o = {}) {
 .armOff{display:none!important}`;
   document.head.appendChild(css);
   const ui = $('ui');
-  ui.insertAdjacentHTML('beforeend', `<div id="armTouch" class="armOff"></div><div id="armTop" class="armOff"><b>🦴 Arma el esqueleto${o.nombre ? ' del ' + o.nombre : ''}</b><span id="armCount">0 / 6</span><div id="armHint">Toca un hueso para ponerlo en su lugar</div></div><div id="armTray" class="armOff"></div><button id="armLife" class="armOff">✨ Volver a la vida</button>`);
+  ui.insertAdjacentHTML('beforeend', `<div id="armTouch" class="armOff"></div><div id="armTop" class="armOff"><b>🦴 ${o.en ? 'Build the ' + (o.nombre ? o.nombre + ' ' : '') + 'skeleton' : 'Arma el esqueleto' + (o.nombre ? ' del ' + o.nombre : '')}</b><span id="armCount">0 / 6</span><div id="armHint">${o.en ? 'Tap a bone to put it in place' : 'Toca un hueso para ponerlo en su lugar'}</div></div><div id="armTray" class="armOff"></div><button id="armLife" class="armOff">${o.en ? '✨ Bring it back to life' : '✨ Volver a la vida'}</button>`);
   for (const id of ['armTouch', 'armTray', 'armLife']) $(id).addEventListener('beforexrselect', e => e.preventDefault());
   const show = (id, on) => $(id).classList.toggle('armOff', !on);
   const hideRA = on => { for (const id of ['bar', 'bLang', 'bHelp', 'bSize', 'bZone']) { const e = $(id); if (e) e.style.visibility = on ? 'hidden' : '' } };
@@ -104,7 +105,7 @@ export function armar(ra, o = {}) {
     S.total = names.length; $('armCount').textContent = '0 / ' + S.total;
     const tr = $('armTray'); tr.innerHTML = '';
     for (const k of names.sort(() => Math.random() - .5)) { const b = document.createElement('button'); b.className = 'p';
-      b.innerHTML = `<img src="hueso-${k}.webp?v=${o.v}" onerror="this.remove()"><span>${(o.labels || {})[k] || NOMBRES[k] || k}</span>`; b.onclick = () => putPiece(k, b); tr.appendChild(b) }
+      b.innerHTML = `<img src="hueso-${k}.webp?v=${o.v}" onerror="this.remove()"><span>${(o.labels || {})[k] || (o.en ? NOMBRES_EN : NOMBRES)[k] || k}</span>`; b.onclick = () => putPiece(k, b); tr.appendChild(b) }
     hideRA(true); show('armTop', true); show('armTray', true); if ((ra.renderer.xr.isPresenting || ra.eight)) show('armTouch', true);
     snd(400, 800, .15);
   };
@@ -113,7 +114,7 @@ export function armar(ra, o = {}) {
     q.fromQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 2, Math.random() * 2, Math.random() * 2)); snd(500, 900, .15) }
   function landed() { S.placed++; $('armCount').textContent = S.placed + ' / ' + S.total; snd(220, 110, .12, 'square', .12); setTimeout(() => snd(880, 1320, .12), 90); navigator.vibrate && navigator.vibrate(40);
     if (S.placed === S.total) { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => snd(f, f, .25), i * 140)); for (const g of S.ghosts) g.visible = false;
-      $('armHint').innerHTML = '¡Lo armaste! 🎉<br>' + ((ra.renderer.xr.isPresenting || ra.eight) ? '☝️ Súbelo, gíralo y ábrelo con dos dedos para verlo de cerca' : '👀 Gíralo con el dedo para verlo de cerca');
+      $('armHint').innerHTML = (o.en ? 'You built it! 🎉<br>' : '¡Lo armaste! 🎉<br>') + ((ra.renderer.xr.isPresenting || ra.eight) ? (o.en ? '☝️ Lift it, turn it, and spread two fingers to see it up close' : '☝️ Súbelo, gíralo y ábrelo con dos dedos para verlo de cerca') : (o.en ? '👀 Turn it with your finger to see it up close' : '👀 Gíralo con el dedo para verlo de cerca'));
       show('armTray', false); setTimeout(() => show('armLife', true), 900) } }
   $('armLife').onclick = () => { show('armLife', false); startLife() };
 
@@ -146,7 +147,7 @@ export function armar(ra, o = {}) {
 
   // ---------- 2. "Volver a la vida": 15 segundos ----------
   function startLife() {
-    S.phase = 'vida'; S.t = 0; $('armHint').style.opacity = 1; $('armHint').textContent = '✨ ¡Está volviendo a la vida!';
+    S.phase = 'vida'; S.t = 0; $('armHint').style.opacity = 1; $('armHint').textContent = o.en ? "✨ It's coming back to life!" : '✨ ¡Está volviendo a la vida!';
     for (const k in S.pieces) S.pieces[k].node.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; m.material.emissive = new THREE.Color(0xffb060); S.skelMats.push(m.material) } });
     if (o.organos) organs();
     // el dinosaurio de verdad se crea ahora, quieto, justo donde está el esqueleto
@@ -198,7 +199,7 @@ export function armar(ra, o = {}) {
     U.uSkin.value = clamp01((t - 9.8) / 2.8);     // piel 9.8 - 12.6 s
     const fade = clamp01((t - 7.6) / 1.8); for (const m of S.skelMats) m.opacity = 1 - fade;
     if (fade >= 1) for (const k in S.pieces) S.pieces[k].node.visible = false;
-    if (t > 2 && t < 9.8) $('armHint').textContent = '💪 ¡Le están creciendo los músculos!'; else if (t >= 9.8 && t < 13) $('armHint').textContent = '🦎 ¡Ahora la piel!';
+    if (t > 2 && t < 9.8) $('armHint').textContent = o.en ? '💪 Its muscles are growing!' : '💪 ¡Le están creciendo los músculos!'; else if (t >= 9.8 && t < 13) $('armHint').textContent = o.en ? '🦎 Now the skin!' : '🦎 ¡Ahora la piel!';
     // 13 s: vuelve al piso, se sacude y llama
     if (t >= 12.6 && !S.down) { S.down = true; S.down0 = {lift: S.lift, tilt: S.tilt, scale: S.scale}; S.downT = 0 }
     if (S.down && S.downT < 1) { S.downT = Math.min(1, S.downT + dt / .9); const e = ease(S.downT); S.lift = S.down0.lift + (S.restY - S.down0.lift) * e; S.tilt = S.down0.tilt * (1 - e); S.scale = 1 + (S.down0.scale - 1) * (1 - e) }
@@ -212,7 +213,7 @@ export function armar(ra, o = {}) {
     const wp = new THREE.Vector3(); S.root.getWorldPosition(wp); ra.world.worldToLocal(wp); c.pos.set(wp.x, S.posY, wp.z); c.yaw = S.holder.rotation.y; c.obj.scale.setScalar(1);
     ra.world.remove(S.holder); c.idle(); c.to(c.o.idle || 'Quieta', .4);
     show('armTop', false); show('armTouch', false); hideRA(false); S = null;
-    ra.msg('🦖 ¡' + (o.nombre ? 'El ' + o.nombre : 'Tu dinosaurio') + ' está vivo! Usa los botones o háblale.');
+    ra.msg(o.en ? '🦖 ' + (o.nombre ? 'The ' + o.nombre : 'Your dinosaur') + ' is alive! Use the buttons or talk to it.' : '🦖 ¡' + (o.nombre ? 'El ' + o.nombre : 'Tu dinosaurio') + ' está vivo! Usa los botones o háblale.');
   }
 
   // ---------- cada cuadro ----------

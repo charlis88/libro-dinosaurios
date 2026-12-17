@@ -1,6 +1,7 @@
 // Tiranosaurio rex en realidad aumentada: tamaño real, pisadas que retumban, viene cuando lo llamas, le lanzas piedras o una pelota,
 // le das carne o le sueltas una presa viva donde quieras, ruge con la boca cerrada, se echa a descansar.
 import {RA, THREE, rnd} from '../ra-comun/core-en.js';
+import {armar} from '../ra-comun/armar.js?v=7';
 
 let rex = null, rexG = null, meatG = null, preyG = null, busy = false, energy = 1, ko = false, lastBreath = 0, stepPh = 0;
 const say = t => ra.msg(t);
@@ -135,3 +136,6 @@ function command(c) {
     case 'sniff': rex.act('Olfatear', 2.4, () => rest(), [[.3, () => ra.play('sniff', 1)]]); say('👃 It sniffs the air!'); break;
   }
 }
+
+// Build the skeleton and bring it back to life (ra-comun/armar.js)
+armar(ra, {"v": 2, "en": true, "nombre": "T. rex", "shake": "Sacudir", "call": "Rugido", "callSnd": "roar1", "labels": {}});
