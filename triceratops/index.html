@@ -543,7 +543,13 @@ function setOrient(o){orient=o;try{localStorage.setItem('trice-orient',o)}catch(
 $('segV').onclick=()=>setOrient('v');$('segH').onclick=()=>setOrient('h');$('orient').onclick=()=>setOrient(orient==='v'?'h':'v');
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 $('mute').onclick=()=>{audio();muted=!muted;if(master)master.gain.value=muted?0:1;$('muteWaves').style.opacity=muted?0:1};
-function start(){audio();newGame();SK=null;G.mode='play';$('title').hidden=true;$('end').hidden=true;$('ctrl').hidden=false;$('moveWrap').hidden=false;$('bar').style.display='none';ctxHide();schedule(0)}
+function start(){audio();newGame();SK=null;G.mode='play';$('title').hidden=true;$('end').hidden=true;$('ctrl').hidden=false;$('moveWrap').hidden=false;$('bar').style.display='none';ctxHide();schedule(0);irA()}
+// atajo para revisar una parte: ?parte=comer|barro|gola|beber|manada|trex|fosil
+function irA(){const m=/[?&]parte=([a-z]+)/.exec(location.search);if(!m)return;const P={comer:'eat',barro:'mud',gola:'gola',beber:'drink',manada:'pack',trex:'boss'};
+  if(m[1]==='fosil'){setTimeout(()=>showEnd(),300);return}
+  const st=P[m[1]];const i=G.evs.findIndex(e=>e.stop===st);if(i<1)return;
+  for(let k=0;k<i;k++){G.evs[k].at=G.evs[k].at==null?-1:G.evs[k].at;G.evs[k].said=1}G.ev=i-1;G.evs[i-1].stop=null;G.q=[];G.evs[i].at=G.d+260;
+  if(i>2&&!G.calf)G.calf={x:G.d-L.rw*.34/K(),ph:0,joined:true}}
 $('play').onclick=start;$('again').onclick=start;
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 // ---------- boot ----------
