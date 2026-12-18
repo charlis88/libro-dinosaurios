@@ -71,7 +71,11 @@
     setTimeout(() => { if (S) { S.tEnd = performance.now() / 1000 + S.lim; S.tick = -1; } }, Math.min(d, 7) * 1000);
   };
   function finish() { const ev = S && S.ev; S = null; cap = null; show(false); const h = host(); h.G.mode = 'play'; if (ev) ev.resume = h.G.t + .4; }
+  function photo() { const c = cfg(); return c.fondo ? img(c.fondo) : null; }
+  function cover() { const { W, H } = dims(), f = photo(); if (!f || !f.naturalWidth) return null; const s = Math.max(W / f.naturalWidth, H / f.naturalHeight); return { s, x: (W - f.naturalWidth * s) / 2, y: (H - f.naturalHeight * s) / 2, w: f.naturalWidth * s, h: f.naturalHeight * s }; }
   function lay() {   // posición de los huevos dentro del nido
+    const cvr = cover(), c = cfg();
+    if (cvr && c.huevosPos) { const pos = c.huevosPos.map(([x, y, rx, ry]) => ({ x: cvr.x + x * cvr.w, y: cvr.y + y * cvr.h + ry * cvr.h * .6, cx: cvr.x + x * cvr.w, cy: cvr.y + y * cvr.h, rx: rx * cvr.w, ry: ry * cvr.h, sx: x, sy: y, srx: rx, sry: ry })); return { er: pos[0].ry * 1.25, photo: 1, cvr, pos }; }
     const { W, H, v } = dims(); const cx = W / 2, cy = v ? H * .6 : H * .63, nw = v ? W * .95 : W * .6, nh = nw * .5;
     const er = v ? W * .085 : W * .042;
     const pos = S.eggs.map((e, i) => { const row = i < Math.ceil(S.n / 2) ? 0 : 1, k = row ? i - Math.ceil(S.n / 2) : i, cnt = row ? S.n - Math.ceil(S.n / 2) : Math.ceil(S.n / 2);
@@ -81,7 +85,7 @@
   function tap(p) {
     if (!S || S.over || !S.tEnd) return;
     const L = lay();
-    S.eggs.forEach((e, i) => { if (e.born) return; const q = L.pos[i]; if (Math.hypot(p.x - q.x, (p.y - q.y) * .8) > L.er * 1.15) return;
+    S.eggs.forEach((e, i) => { if (e.born) return; const q = L.pos[i]; if (Math.hypot(p.x - q.x, (p.y - (q.y - L.er * .6)) * .8) > L.er * 1.2) return;
       if (S.tipo === 'brillo' && S.glow !== i) { e.wob = .25; tone(260, 200, .08, 'triangle', .04); return; }
       e.hits++; e.wob = .35; crack(); buzz(25);
       for (let k = 0; k < 4; k++) S.parts.push({ x: q.x + rr(-L.er * .5, L.er * .5), y: q.y - L.er * rr(.2, .9), vx: rr(-140, 140), vy: rr(-260, -80), t: 0, life: .7, r: rr(3, 6), shell: 1 });
@@ -120,13 +124,14 @@
     // fondo cálido de atardecer con la escena del juego difuminada encima
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f6b06a'); g.addColorStop(.45, '#e48a4e'); g.addColorStop(.46, '#9a6a44'); g.addColorStop(1, '#5a3a24');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    const far = farImg(); if (far && far.naturalWidth) { const s = Math.max(W / far.naturalWidth, H * 1.1 / far.naturalHeight), w = far.naturalWidth * s, h = far.naturalHeight * s; ctx.save(); ctx.filter = 'blur(3px) brightness(.85)'; ctx.drawImage(far, (W - w) / 2, H * .62 - h * .62, w, h); ctx.restore();
+    const cvr = cover(); if (cvr) ctx.drawImage(photo(), cvr.x, cvr.y, cvr.w, cvr.h);
+    const far = cvr ? null : farImg(); if (far && far.naturalWidth) { const s = Math.max(W / far.naturalWidth, H * 1.1 / far.naturalHeight), w = far.naturalWidth * s, h = far.naturalHeight * s; ctx.save(); ctx.filter = 'blur(3px) brightness(.85)'; ctx.drawImage(far, (W - w) / 2, H * .62 - h * .62, w, h); ctx.restore();
       const gg = ctx.createLinearGradient(0, H * .5, 0, H); gg.addColorStop(0, 'rgba(90,60,35,0)'); gg.addColorStop(.35, 'rgba(90,60,35,.85)'); gg.addColorStop(1, 'rgba(50,32,18,.95)'); ctx.fillStyle = gg; ctx.fillRect(0, H * .5, W, H * .5); }
     ctx.fillStyle = 'rgba(255,240,200,.12)'; for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.ellipse((i * 211) % W, H * .5 + (i * 97) % (H * .5), 30, 6, 0, 0, 7); ctx.fill(); }
     // nido
-    drawNest(L);
+    if (!L.photo) drawNest(L);
     // huevos
-    S.eggs.forEach((e, i) => drawEgg(e, L.pos[i], L.er, i));
+    if (L.photo) [...S.eggs].sort((a, b) => L.pos[a.i].cy - L.pos[b.i].cy).forEach(e => drawPhotoEgg(e, L.pos[e.i], L)); else S.eggs.forEach((e, i) => drawEgg(e, L.pos[i], L.er, i));
     // cáscaras
     S.parts.forEach(p => { ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = '#f2e6cf'; ctx.beginPath(); ctx.moveTo(p.x, p.y - p.r); ctx.lineTo(p.x + p.r, p.y + p.r * .6); ctx.lineTo(p.x - p.r * .8, p.y + p.r * .4); ctx.fill(); ctx.globalAlpha = 1; });
     S.pops.forEach(p => { ctx.globalAlpha = 1 - p.t / 1.2; ctx.font = '40px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🐣', p.x, p.y); ctx.globalAlpha = 1; });
@@ -150,7 +155,9 @@
     if (e.wob > 0) ctx.rotate(Math.sin(S.t * 60) * .12 * e.wob / .35);
     const glow = S.tipo === 'brillo' && S.glow === i && !e.born && S.tEnd && !S.over;
     if (glow) { const k = .6 + .4 * Math.sin(S.t * 14); const gg = ctx.createRadialGradient(0, -r * .4, r * .3, 0, -r * .4, r * 2); gg.addColorStop(0, `rgba(255,240,120,${.9 * k})`); gg.addColorStop(1, 'rgba(255,200,40,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, -r * .4, r * 2, 0, 7); ctx.fill(); }
-    if (!e.born || e.bt < .15) {
+    const EI = cfg().huevo ? img(cfg().huevo) : null, CI = cfg().cria ? img(cfg().cria) : null;
+    if ((!e.born || e.bt < .15) && EI && EI.naturalWidth) { const eh = r * 2.05, ew = eh * EI.naturalWidth / EI.naturalHeight; ctx.drawImage(EI, -ew / 2, -eh * .98, ew, eh); crackLines(e, r); }
+    else if (!e.born || e.bt < .15) {
       const eg = ctx.createRadialGradient(-r * .3, -r * .9, r * .1, 0, -r * .5, r * 1.3); eg.addColorStop(0, '#fffaf0'); eg.addColorStop(.6, '#e9dcc0'); eg.addColorStop(1, '#a8916a');
       ctx.fillStyle = eg; ctx.beginPath(); ctx.ellipse(0, -r * .55, r * .78, r, 0, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(120,80,40,.35)'; for (let k = 0; k < 9; k++) { const a = e.seed + k * 2.1; ctx.beginPath(); ctx.arc(Math.cos(a) * r * .5, -r * .55 + Math.sin(a * 1.3) * r * .7, r * (.04 + (k % 3) * .02), 0, 7); ctx.fill(); }
@@ -162,7 +169,8 @@
         if (st > .5) { ctx.moveTo(-r * .1, -r * .55); ctx.lineTo(r * .05, -r * .25); ctx.lineTo(-r * .08, -r * .05); }
         ctx.stroke(); }
     }
-    if (e.born) { // la cría sale del huevo
+    if (e.born && CI && CI.naturalWidth) { const k = clamp(e.bt / .45, 0, 1), bh = r * 2.6 * (.85 + .15 * k), bw = bh * CI.naturalWidth / CI.naturalHeight, bob = Math.sin(e.bt * 5) * r * .03; ctx.drawImage(CI, -bw * .45, -bh * .98 + bob, bw, bh); }
+    else if (e.born) { // la cría sale del huevo
       const k = clamp(e.bt / .5, 0, 1), bob = Math.sin(e.bt * 6) * r * .05;
       ctx.fillStyle = '#e9dcc0'; ctx.beginPath(); ctx.moveTo(-r * .78, -r * .45); for (let j = 0; j <= 8; j++) ctx.lineTo(-r * .78 + j * r * .195, -r * .45 + (j % 2 ? -r * .18 : 0)); ctx.lineTo(r * .78, -r * .3); ctx.ellipse(0, -r * .4, r * .78, r * .6, 0, 0, Math.PI); ctx.fill();
       const im = S.cria && S.cria.naturalWidth ? S.cria : (window.__game && null);
@@ -172,6 +180,38 @@
       ctx.fillStyle = '#e9dcc0'; ctx.beginPath(); ctx.ellipse(0, -r * .25, r * .8, r * .42, 0, 0, Math.PI); ctx.fill();
     }
     ctx.restore();
+  }
+  function crackLines(e, r) { const need = S.tipo === 'brillo' ? 2 : S.golpes, st = e.hits / need; if (st <= 0) return;
+    ctx.strokeStyle = 'rgba(40,28,16,.9)'; ctx.lineWidth = Math.max(1.5, r * .035); ctx.lineJoin = 'round';
+    const segs = Math.ceil(st * 7); ctx.beginPath(); let x = -r * .5, y = -r * 1.05; ctx.moveTo(x, y);
+    for (let k = 0; k < segs; k++) { x += r * .15; y += (k % 2 ? -1 : 1) * r * .13; ctx.lineTo(x, y); }
+    if (st > .5) { ctx.moveTo(-r * .05, -r * 1.0); ctx.lineTo(r * .08, -r * .7); ctx.lineTo(-r * .06, -r * .45); }
+    if (st > .74) { ctx.moveTo(r * .2, -r * 1.1); ctx.lineTo(r * .35, -r * .85); }
+    ctx.stroke(); }
+  function drawPhotoEgg(e, q, L) {
+    const f = photo(), CI = cfg().cria ? img(cfg().cria) : null, fw = f.naturalWidth, fh = f.naturalHeight;
+    const glow = S.tipo === 'brillo' && S.glow === e.i && !e.born && S.tEnd && !S.over;
+    if (glow) { const k = .6 + .4 * Math.sin(S.t * 14); const gg = ctx.createRadialGradient(q.cx, q.cy, q.ry * .4, q.cx, q.cy, q.rx * 1.9); gg.addColorStop(0, `rgba(255,240,130,${.75 * k})`); gg.addColorStop(1, 'rgba(255,200,40,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(q.cx, q.cy, q.rx * 1.9, 0, 7); ctx.fill(); }
+    if (!e.born) {
+      if (e.wob > 0) {   // el huevo de la foto se tambalea: lo recortamos y lo giramos un poquito
+        const a = Math.sin(S.t * 55) * .1 * e.wob / .35;
+        ctx.save(); ctx.translate(q.cx, q.cy + q.ry); ctx.rotate(a); ctx.translate(-q.cx, -(q.cy + q.ry));
+        ctx.beginPath(); ctx.ellipse(q.cx, q.cy, q.rx * 1.04, q.ry * 1.06, 0, 0, 7); ctx.clip();
+        ctx.drawImage(f, (q.sx - q.srx * 1.1) * fw, (q.sy - q.sry * 1.1) * fh, q.srx * 2.2 * fw, q.sry * 2.2 * fh, q.cx - q.rx * 1.1, q.cy - q.ry * 1.1, q.rx * 2.2, q.ry * 2.2);
+        ctx.restore(); }
+      const need = S.tipo === 'brillo' ? 2 : S.golpes, st = e.hits / need;
+      if (st > 0) { ctx.save(); ctx.translate(q.cx, q.cy); ctx.strokeStyle = 'rgba(45,30,18,.9)'; ctx.lineWidth = Math.max(1.6, q.rx * .03); ctx.lineJoin = 'round';
+        const segs = Math.ceil(st * 7); ctx.beginPath(); let x = -q.rx * .6, y = -q.ry * .15; ctx.moveTo(x, y);
+        for (let k = 0; k < segs; k++) { x += q.rx * .18; y += (k % 2 ? -1 : 1) * q.ry * .16; ctx.lineTo(x, y); }
+        if (st > .5) { ctx.moveTo(-q.rx * .1, -q.ry * .1); ctx.lineTo(q.rx * .05, q.ry * .25); ctx.lineTo(-q.rx * .08, q.ry * .5); }
+        if (st > .74) { ctx.moveTo(q.rx * .25, -q.ry * .2); ctx.lineTo(q.rx * .4, -q.ry * .55); ctx.moveTo(-q.rx * .35, -q.ry * .05); ctx.lineTo(-q.rx * .5, -q.ry * .45); }
+        ctx.stroke(); ctx.restore(); }
+    } else if (CI && CI.naturalWidth) {
+      const k = clamp(e.bt / .45, 0, 1), w = q.rx * 2.9 * (.9 + .1 * k), h = w * CI.naturalHeight / CI.naturalWidth, bob = Math.sin(e.bt * 5) * q.ry * .03;
+      // tapar el huevo entero de la foto con su propio nido difuminado
+      ctx.save(); ctx.filter = 'blur(6px)'; ctx.fillStyle = 'rgba(105,70,40,.85)'; ctx.beginPath(); ctx.ellipse(q.cx, q.cy + q.ry * .2, q.rx * .95, q.ry * .9, 0, 0, 7); ctx.fill(); ctx.restore();
+      ctx.drawImage(CI, q.cx - w * .5, q.cy + q.ry * 1.05 - h + bob, w, h);
+    }
   }
   let farCache = null;
   function farImg() { if (farCache) return farCache; try { const s = (window.ETAPAS.huevos || {}).fondo || host().AS.far; if (s) { farCache = new Image(); farCache.src = s; } } catch (_) {} return farCache; }
