@@ -119,7 +119,7 @@
     ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(m.hx, m.gy + 4, m.fw * .22, 12, 0, 0, 7); ctx.fill();
     const c = cfg().corre || {}, fr = S.frames;
     if (fr.length) { const f = fr[Math.floor(S.ph) % fr.length]; if (f && f.naturalWidth) {
-      ctx.save(); ctx.filter = 'brightness(.92) saturate(1.05)'; ctx.drawImage(f, m.hx - m.fw / 2, m.gy - (c.pie || 304) / 405 * m.fh, m.fw, m.fh); ctx.restore(); } }
+      ctx.save(); ctx.filter = 'brightness(.92) saturate(1.05)'; const fh = m.fw * f.naturalHeight / f.naturalWidth; ctx.drawImage(f, m.hx - m.fw / 2, m.gy - (c.pie || 304) / f.naturalHeight * fh, m.fw, fh); ctx.restore(); } }
     ctx.restore();
     const k = S.heat * (.7 + .3 * Math.sin(S.t * 8)); if (k > .02) { const g = ctx.createLinearGradient(0, 0, W * .5, 0); g.addColorStop(0, `rgba(255,80,10,${.55 * k})`); g.addColorStop(1, 'rgba(255,60,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W * .5, H); }
     if (S.flash > 0) { ctx.fillStyle = `rgba(255,140,40,${S.flash * .45})`; ctx.fillRect(0, 0, W, H); }
