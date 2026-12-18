@@ -318,7 +318,7 @@ function startToss(e){const P=G.prey;P.st='toss';P.tt=.3;
 // ---------- volcán: rocas ----------
 function volcStep(e,dt){const V=G.volc;if(!V)return;
   if(V.on){
-    const sp=L.rw*1.1,mv=(G.holdR?1:0)-(G.holdL?1:0);const lim=orient==='v'?[-L.rx+L.rw*.25,W-L.rx-L.rw*.25]:[-L.rx+L.rw*.35,W-L.rx-L.rw*.4];
+    const sp=L.rw*1.1,mv=G.t<(G.stun||0)?0:(G.holdR?1:0)-(G.holdL?1:0);const lim=orient==='v'?[-L.rx+L.rw*.25,W-L.rx-L.rw*.25]:[-L.rx+L.rw*.35,W-L.rx-L.rw*.4];
     G.hx=clamp(G.hx+mv*sp*dt,lim[0],lim[1]);G.vmove=mv;if(mv)G.face=mv;
     if(mv){G.ph+=dt*WALKFPS*1.25;const n=AS.walk.length,f=Math.floor(G.ph)%n;if(WK.steps.includes(f)&&f!==G.lastStep){G.lastStep=f;step1(.7,1.05)}}
     $('bLeft').classList.toggle('down',!!G.holdL);
@@ -327,7 +327,8 @@ function volcStep(e,dt){const V=G.volc;if(!V)return;
     for(const r of V.rocks){r.t+=dt;r.rot+=r.vr*dt;const u=Math.min(1,r.t/r.T);r.y=-200+(L.gy+10)*u*u;
       if(Math.random()<dt*30)G.parts.push({x:r.x+rr(-10,10),y:r.y,vx:rr(-30,30),vy:rr(-60,0),t:0,k:'smoke',r:rr(14,26)});
       if(u>=1&&!r.hit){r.hit=1;sfx('tronco',1,rr(.55,.7));sfx('retumbo',.6,1.2);SFX.thud();G.shake=1;buzz(80);sparks(r.x,L.gy);dust(r.x,L.gy,8,true);
-        const hxs=L.rx+G.hx;if(Math.abs(r.x-hxs)<L.rw*.24){V.hits++;G.hurt=1;G.energy=Math.max(.1,G.energy-.12);sfx('ouch',.8,.8);buzz(200,60,200);if(!busy()){G.said[L_.N12]=false;say(L_.N12,true)}}
+        const hxs=L.rx+G.hx;if(Math.abs(r.x-hxs)<L.rw*.24){V.hits++;G.hurt=1;G.energy=Math.max(.1,G.energy-.12);sfx('ouch',.8,.8);sfx('roarB',.8,1.35,.05);buzz(200,60,200);
+          const dir=r.x>hxs?-1:1;G.hit={t0:G.t,dir};G.stun=G.t+.6;G.hx+=dir*L.rw*.09;G.pops.push({t:0,s:'¡AY!',x:hxs+L.rw*.3,y:L.gy-L.rw*.62});if(!busy()){G.said[L_.N12]=false;say(L_.N12,true)}}
         else{G.stars+=0;G.dodge=(G.dodge||0)+1;if(G.dodge%4===0){G.stars++;SFX.star();G.pops.push({t:0,s:'★',x:hxs,y:L.gy-L.rw*.6})}}}}
     V.rocks=V.rocks.filter(r=>r.t<r.T+.05);
     if(V.n>=V.total&&!V.rocks.length&&!V.done){V.done=1;V.on=false;$('ctrlL').hidden=true;ctxHide();G.holdL=G.holdR=false;G.face=1;win(e);e.resume=G.t+2.4;later(()=>{$('moveWrap').hidden=false},2400)}}
@@ -339,7 +340,7 @@ function showEnd(){if(!G.fosDone&&window.Etapas&&window.ETAPAS&&ETAPAS.fosil){G.
 function step(dt){
   G.t+=dt;if(G.timers.length){const due=G.timers.filter(x=>x.t<=G.t);G.timers=G.timers.filter(x=>x.t>G.t);due.forEach(x=>x.fn())}
   if(G.cap){G.cap.age+=dt;if(G.cap.age>G.cap.life)G.cap=null}
-  G.shake=Math.max(0,G.shake-dt*1.6);G.flash=Math.max(0,G.flash-dt*1.5);G.hurt=Math.max(0,G.hurt-dt*1.8);
+  G.shake=Math.max(0,G.shake-dt*1.6);G.flash=Math.max(0,G.flash-dt*1.5);G.hurt=Math.max(0,G.hurt-dt*1.1);
   G.pops.forEach(p=>p.t+=dt);G.pops=G.pops.filter(p=>p.t<1.4);
   if(G.mode==='title'){G.d+=WALKSPD*dt;G.ph+=dt*WALKFPS;return}
   if(G.mode==='end'){voiceTick();return}
@@ -425,7 +426,10 @@ function drawHero(){const an=G.anim&&G.anim.n,pushing=G.fight&&(G.fight.ph==='pu
   G.heroLY=(G.heroLY||0)+((G.lane||0)-(G.heroLY||0))*.12;const hy=G.heroLY*LANE(),hk=1-.1*G.heroLY;
   const cx=L.rx+G.hx+lx;shadow(cx,L.gy+2-hy,L.rw*.4*hk);
   const br=(!G.walk&&!G.anim&&!G.vmove)?Math.sin(G.t*2.2)*.006:0;
-  ctx.save();ctx.translate(cx,L.gy-hy);ctx.scale((G.face||1)*hk,(1+br)*hk);if(G.hurt>0)ctx.filter=`brightness(${1+G.hurt*.5}) sepia(${G.hurt*.5})`;ctx.drawImage(im,-L.rw/2,-B.foot*s,L.rw,B.h*s);ctx.restore()}
+  let hr=0,hdy=0;const Hh=G.hit;if(Hh){const u=G.t-Hh.t0;if(u<1.2){const k=Math.sin(Math.PI*Math.min(1,u/.9));hr=-Hh.dir*.2*k+(u<.8?Math.sin(u*45)*.045*(1-u/.8):0);hdy=k*L.rw*.035}else if(u>2.2)G.hit=null}
+  ctx.save();ctx.translate(cx,L.gy-hy+hdy);ctx.rotate(hr);ctx.scale((G.face||1)*hk,(1+br)*hk);ctx.drawImage(im,-L.rw/2,-B.foot*s,L.rw,B.h*s);
+  if(G.hurt>0){ctx.globalAlpha=Math.min(1,G.hurt)*.75;ctx.filter='sepia(1) saturate(6) hue-rotate(-38deg) brightness(.9)';ctx.drawImage(im,-L.rw/2,-B.foot*s,L.rw,B.h*s);ctx.filter='none';ctx.globalAlpha=1}ctx.restore();
+  if(Hh&&G.t-Hh.t0<2.2){const u=G.t-Hh.t0,hx2=cx+(G.face||1)*L.rw*.33,hy2=L.gy-hy-L.rw*.5;ctx.globalAlpha=Math.min(1,(2.2-u)*2);for(let i=0;i<3;i++){const a=G.t*6+i*2.09;ctx.font='800 34px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='#5a3a00';ctx.fillStyle='#ffd23a';const sx2=hx2+Math.cos(a)*L.rw*.09,sy2=hy2+Math.sin(a)*L.rw*.025;ctx.strokeText('★',sx2,sy2);ctx.fillText('★',sx2,sy2)}ctx.globalAlpha=1}}
 function drawMapu(){const F=G.fight;if(!F||F.ph==='win'&&G.cine)return;let arr='mwalk',f=0,B=AS.mBox;
   if(F.ph==='in')f=Math.floor(F.mph)%AS.mwalk.length;else if(F.ph==='face'){if(F.ra){arr='mroar';f=Math.floor(F.ra.f);B=AS.mroarBox}else f=0}else{arr='mpush';f=Math.floor(F.mph)%AS.mpush.length;B=AS.mpushBox}
   const im=IM[arr+f];if(!im||!im.width)return;const w=MW(),s=w/B.w;shadow(F.x,L.gy+2,w*.38);ctx.save();ctx.translate(F.x,L.gy);ctx.scale(-1,1);ctx.drawImage(im,-w/2,-B.foot*s,w,B.h*s);ctx.restore()}
@@ -525,6 +529,6 @@ window.__game={cur,get G(){return G},step,render,start,setOrient,roar,ctxBtn,sho
 </script>
 <script>window.ETAPAS={"huevos": {"tipo": "romper", "n": 6, "segundos": 18, "golpes": 6, "fondo": "etapas/nido.jpg?v=1", "cria": "etapas/cria.webp?v=1", "huevosPos": [[0.47, 0.483, 0.046, 0.072], [0.567, 0.483, 0.046, 0.072], [0.386, 0.519, 0.06, 0.07], [0.625, 0.569, 0.064, 0.074], [0.415, 0.609, 0.065, 0.08], [0.538, 0.626, 0.06, 0.087]], "voz": {"go": 32, "todos": 33, "algunos": 34, "dato": 35}, "sinIntro": true}, "fosil": {"img": "etapas/fosil.jpg?v=1", "video": "etapas/revive.mp4?v=1", "nombre": "Plesiosaurio", "otros": ["Compsognathus", "Parasaurolofus"], "voz": {"intro": 22, "pregunta": 23, "no": 24, "correcto": 25}}};</script>
 <script src="../comun/huevos2.js?v=1"></script>
-<script src="../comun/etapas.js?v=5"></script>
+<script src="../comun/etapas2.js?v=1"></script>
 </body>
 </html>
