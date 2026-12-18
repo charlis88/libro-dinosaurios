@@ -1,0 +1,204 @@
+/* Etapa "huevos": al llegar, el dinosaurio encuentra su nido y el niño ayuda a que nazcan las crías.
+   window.ETAPAS.huevos = {tipo:'romper'|'brillo', n:6, segundos:15, golpes:4, cria:'etapas/cria.webp',
+                           voz:{go:I, todos:I, algunos:I, dato:I}}
+   Huevos.start(ev) — al terminar pone ev.resume. */
+(() => {
+  'use strict';
+  const host = () => window.__host;
+  const cfg = () => (window.ETAPAS || {}).huevos || {};
+  let cv = null, ctx = null, S = null, raf = 0, last = 0, cap = null, AC = null;
+  const rr = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const dims = () => ({ W: host().W, H: host().H, v: host().orient === 'v' });
+  const IMG = {};
+  const img = s => { if (!IMG[s]) { const i = new Image(); i.src = s; IMG[s] = i; } return IMG[s]; };
+  const buzz = (...p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} };
+  const muted = () => { try { return host().muted(); } catch (_) { return false; } };
+  function tone(f0, f1, d, type, vol) { try { host().tone(f0, f1, d, type, vol); } catch (_) {} }
+
+  function make() {
+    if (cv) return;
+    const stage = document.getElementById('stage');
+    cv = document.createElement('canvas');
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none';
+    const ui = document.getElementById('ui');
+    if (ui && ui.parentNode === stage) stage.insertBefore(cv, ui); else stage.appendChild(cv);
+    ctx = cv.getContext('2d');
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); try { host().audio(); } catch (_) {} tap(toLogical(e)); });
+  }
+  function show(on) {
+    make(); cv.style.display = on ? 'block' : 'none';
+    ['ctrl', 'moveWrap', 'runWrap'].forEach(id => { const el = document.getElementById(id); if (el) { if (on) { el.dataset.hHid = el.hidden ? '1' : ''; el.hidden = true; } else if (el.dataset.hHid !== '1') el.hidden = false; } });
+    if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+  function fitCanvas() {
+    const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    const side = document.body.classList.contains('sideways');
+    const pw = Math.round((side ? r.height : r.width) * d), ph = Math.round((side ? r.width : r.height) * d);
+    if (pw > 0 && (cv.width !== pw || cv.height !== ph)) { cv.width = pw; cv.height = ph; }
+  }
+  function toLogical(e) {
+    const { W, H } = dims(), r = cv.getBoundingClientRect();
+    if (document.body.classList.contains('sideways')) return { x: (e.clientY - r.top) / r.height * W, y: (r.right - e.clientX) / r.width * H };
+    return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+  }
+  function say(i) {
+    const h = host(); if (i == null || !h) return 1.5;
+    const G = h.G; G.q = []; G.said[i] = false;
+    try { h.playLine(i); } catch (_) {}
+    const d = (h.AS.vodur && h.AS.vodur[i]) || 3;
+    cap = { t: h.AS.lines[i], until: performance.now() / 1000 + d + .5 };
+    return d;
+  }
+  function chirp() { if (muted()) return; try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime;
+    for (let k = 0; k < 3; k++) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; const t0 = t + k * .11; o.frequency.setValueAtTime(rr(1300, 1700), t0); o.frequency.exponentialRampToValueAtTime(rr(2000, 2600), t0 + .07);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.12, t0 + .015); g.gain.exponentialRampToValueAtTime(.001, t0 + .09); o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + .1); } } catch (_) {} }
+  function crack() { if (muted()) return; try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, n = AC.createBufferSource(), b = AC.createBuffer(1, 2200, AC.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 260); n.buffer = b; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = rr(1800, 3200); f.Q.value = 1.2;
+    const g = AC.createGain(); g.gain.value = .9; n.connect(f).connect(g).connect(AC.destination); n.start(t); } catch (_) {} }
+
+  // ---------- inicio ----------
+  const Huevos = {};
+  Huevos.start = function (ev) {
+    const c = cfg(), h = host(); if (!h) return;
+    h.G.mode = 'etapa'; make();
+    const n = c.n || 6;
+    S = { ev, t: 0, eggs: [], tipo: c.tipo || 'romper', n, golpes: c.golpes || 4, lim: c.segundos || 15, tEnd: null, over: false, born: 0, parts: [], pops: [],
+      cria: c.cria ? img(c.cria) : null, glow: 0, glowT: 0, glowEvery: .95 };
+    for (let i = 0; i < n; i++) S.eggs.push({ i, hits: 0, born: false, bt: 0, wob: 0, seed: Math.random() * 100, hue: rr(-8, 8) });
+    show(true);
+    const d = say(c.voz && c.voz.go);
+    setTimeout(() => { if (S) { S.tEnd = performance.now() / 1000 + S.lim; S.tick = -1; } }, Math.min(d, 7) * 1000);
+  };
+  function finish() { const ev = S && S.ev; S = null; cap = null; show(false); const h = host(); h.G.mode = 'play'; if (ev) ev.resume = h.G.t + .4; }
+  function lay() {   // posición de los huevos dentro del nido
+    const { W, H, v } = dims(); const cx = W / 2, cy = v ? H * .6 : H * .63, nw = v ? W * .95 : W * .6, nh = nw * .5;
+    const er = v ? W * .085 : W * .042;
+    const pos = S.eggs.map((e, i) => { const row = i < Math.ceil(S.n / 2) ? 0 : 1, k = row ? i - Math.ceil(S.n / 2) : i, cnt = row ? S.n - Math.ceil(S.n / 2) : Math.ceil(S.n / 2);
+      return { x: cx + (k - (cnt - 1) / 2) * er * 2.6 + (row ? er * 1.1 : -er * .3), y: cy - nh * .12 + row * er * 1.55 }; });
+    return { cx, cy, nw, nh, er, pos };
+  }
+  function tap(p) {
+    if (!S || S.over || !S.tEnd) return;
+    const L = lay();
+    S.eggs.forEach((e, i) => { if (e.born) return; const q = L.pos[i]; if (Math.hypot(p.x - q.x, (p.y - q.y) * .8) > L.er * 1.15) return;
+      if (S.tipo === 'brillo' && S.glow !== i) { e.wob = .25; tone(260, 200, .08, 'triangle', .04); return; }
+      e.hits++; e.wob = .35; crack(); buzz(25);
+      for (let k = 0; k < 4; k++) S.parts.push({ x: q.x + rr(-L.er * .5, L.er * .5), y: q.y - L.er * rr(.2, .9), vx: rr(-140, 140), vy: rr(-260, -80), t: 0, life: .7, r: rr(3, 6), shell: 1 });
+      const need = S.tipo === 'brillo' ? 2 : S.golpes;
+      if (e.hits >= need) { e.born = true; e.bt = 0; S.born++; chirp(); try { host().G.stars++; } catch (_) {}
+        for (let k = 0; k < 14; k++) S.parts.push({ x: q.x, y: q.y - L.er * .4, vx: rr(-260, 260), vy: rr(-420, -120), t: 0, life: 1, r: rr(4, 9), shell: 1 });
+        S.pops.push({ x: q.x, y: q.y - L.er * 2.2, t: 0 });
+        if (S.tipo === 'brillo') nextGlow();
+        if (S.born === S.n) end(); }
+    });
+  }
+  function nextGlow() { const left = S.eggs.filter(e => !e.born).map(e => e.i); if (!left.length) return; let g; do g = left[Math.floor(Math.random() * left.length)]; while (left.length > 1 && g === S.glow); S.glow = g; S.glowT = 0; }
+  function end() {
+    if (S.over) return; S.over = true; const c = cfg();
+    const all = S.born === S.n; tone(all ? 660 : 440, all ? 1320 : 660, .4, 'triangle', .07);
+    setTimeout(() => { if (!S) return; const d = say(c.voz && (all ? c.voz.todos : c.voz.algunos));
+      setTimeout(() => { if (!S) return; const d2 = c.voz && c.voz.dato != null ? say(c.voz.dato) : 0; setTimeout(finish, (d2 + .6) * 1000); }, (d + .4) * 1000); }, 900);
+  }
+  function step(dt) {
+    S.t += dt;
+    S.eggs.forEach(e => { e.wob = Math.max(0, e.wob - dt); if (e.born) e.bt += dt; });
+    if (S.tEnd && !S.over) {
+      const left = S.tEnd - performance.now() / 1000, sec = Math.ceil(left);
+      if (sec !== S.tick && sec >= 0) { S.tick = sec; sec <= 3 ? tone(880, 880, .08, 'square', .06) : tone(660, 660, .04, 'triangle', .04); }
+      if (S.tipo === 'brillo') { S.glowT += dt; const every = Math.max(.55, S.glowEvery - S.born * .06); if (S.glowT > every) nextGlow(); }
+      if (left <= 0) end();
+    }
+    S.parts.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 900 * dt; });
+    S.parts = S.parts.filter(p => p.t < p.life);
+    S.pops.forEach(p => { p.t += dt; p.y -= 50 * dt; }); S.pops = S.pops.filter(p => p.t < 1.2);
+  }
+
+  // ---------- dibujo ----------
+  function draw() {
+    const { W, H, v } = dims(), L = lay();
+    // fondo cálido de atardecer con la escena del juego difuminada encima
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f6b06a'); g.addColorStop(.45, '#e48a4e'); g.addColorStop(.46, '#9a6a44'); g.addColorStop(1, '#5a3a24');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const far = farImg(); if (far && far.naturalWidth) { const s = Math.max(W / far.naturalWidth, H * 1.1 / far.naturalHeight), w = far.naturalWidth * s, h = far.naturalHeight * s; ctx.save(); ctx.filter = 'blur(3px) brightness(.85)'; ctx.drawImage(far, (W - w) / 2, H * .62 - h * .62, w, h); ctx.restore();
+      const gg = ctx.createLinearGradient(0, H * .5, 0, H); gg.addColorStop(0, 'rgba(90,60,35,0)'); gg.addColorStop(.35, 'rgba(90,60,35,.85)'); gg.addColorStop(1, 'rgba(50,32,18,.95)'); ctx.fillStyle = gg; ctx.fillRect(0, H * .5, W, H * .5); }
+    ctx.fillStyle = 'rgba(255,240,200,.12)'; for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.ellipse((i * 211) % W, H * .5 + (i * 97) % (H * .5), 30, 6, 0, 0, 7); ctx.fill(); }
+    // nido
+    drawNest(L);
+    // huevos
+    S.eggs.forEach((e, i) => drawEgg(e, L.pos[i], L.er, i));
+    // cáscaras
+    S.parts.forEach(p => { ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = '#f2e6cf'; ctx.beginPath(); ctx.moveTo(p.x, p.y - p.r); ctx.lineTo(p.x + p.r, p.y + p.r * .6); ctx.lineTo(p.x - p.r * .8, p.y + p.r * .4); ctx.fill(); ctx.globalAlpha = 1; });
+    S.pops.forEach(p => { ctx.globalAlpha = 1 - p.t / 1.2; ctx.font = '40px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🐣', p.x, p.y); ctx.globalAlpha = 1; });
+    hud(W, H, v);
+  }
+  function drawNest(L) {
+    const { cx, cy, nw, nh } = L;
+    ctx.save(); ctx.translate(cx, cy + nh * .18);
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, nh * .32, nw * .55, nh * .3, 0, 0, 7); ctx.fill();
+    const g = ctx.createRadialGradient(0, -nh * .1, nw * .05, 0, 0, nw * .55); g.addColorStop(0, '#3a2414'); g.addColorStop(.7, '#6a4526'); g.addColorStop(1, '#8a6034');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, nw * .52, nh * .5, 0, 0, 7); ctx.fill();
+    // ramitas
+    for (let i = 0; i < 90; i++) { const a = (i * 2.399) % 6.283, rad = .82 + ((i * 37) % 18) / 100; const x = Math.cos(a) * nw * .5 * rad, y = Math.sin(a) * nh * .48 * rad;
+      ctx.strokeStyle = i % 3 ? '#a77a45' : '#5e3d1f'; ctx.lineWidth = 3 + (i % 3); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a + 1.7) * nw * .09, y + Math.sin(a + 1.7) * nh * .1); ctx.stroke(); }
+    // hojas
+    for (let i = 0; i < 10; i++) { const a = i * .63 + .3; ctx.fillStyle = i % 2 ? '#6c7a36' : '#8a8a40'; ctx.beginPath(); ctx.ellipse(Math.cos(a) * nw * .46, Math.sin(a) * nh * .46, nw * .04, nw * .015, a, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+  function drawEgg(e, q, r, i) {
+    ctx.save(); ctx.translate(q.x, q.y);
+    if (e.wob > 0) ctx.rotate(Math.sin(S.t * 60) * .12 * e.wob / .35);
+    const glow = S.tipo === 'brillo' && S.glow === i && !e.born && S.tEnd && !S.over;
+    if (glow) { const k = .6 + .4 * Math.sin(S.t * 14); const gg = ctx.createRadialGradient(0, -r * .4, r * .3, 0, -r * .4, r * 2); gg.addColorStop(0, `rgba(255,240,120,${.9 * k})`); gg.addColorStop(1, 'rgba(255,200,40,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, -r * .4, r * 2, 0, 7); ctx.fill(); }
+    if (!e.born || e.bt < .15) {
+      const eg = ctx.createRadialGradient(-r * .3, -r * .9, r * .1, 0, -r * .5, r * 1.3); eg.addColorStop(0, '#fffaf0'); eg.addColorStop(.6, '#e9dcc0'); eg.addColorStop(1, '#a8916a');
+      ctx.fillStyle = eg; ctx.beginPath(); ctx.ellipse(0, -r * .55, r * .78, r, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(120,80,40,.35)'; for (let k = 0; k < 9; k++) { const a = e.seed + k * 2.1; ctx.beginPath(); ctx.arc(Math.cos(a) * r * .5, -r * .55 + Math.sin(a * 1.3) * r * .7, r * (.04 + (k % 3) * .02), 0, 7); ctx.fill(); }
+      // grietas según los golpes
+      const need = S.tipo === 'brillo' ? 2 : S.golpes, st = e.hits / need;
+      if (st > 0) { ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+        const segs = Math.ceil(st * 7); ctx.beginPath(); let x = -r * .55, y = -r * .6; ctx.moveTo(x, y);
+        for (let k = 0; k < segs; k++) { x += r * .16; y += (k % 2 ? -1 : 1) * r * .14 * (1 + (e.seed * (k + 1)) % .5); ctx.lineTo(x, y); }
+        if (st > .5) { ctx.moveTo(-r * .1, -r * .55); ctx.lineTo(r * .05, -r * .25); ctx.lineTo(-r * .08, -r * .05); }
+        ctx.stroke(); }
+    }
+    if (e.born) { // la cría sale del huevo
+      const k = clamp(e.bt / .5, 0, 1), bob = Math.sin(e.bt * 6) * r * .05;
+      ctx.fillStyle = '#e9dcc0'; ctx.beginPath(); ctx.moveTo(-r * .78, -r * .45); for (let j = 0; j <= 8; j++) ctx.lineTo(-r * .78 + j * r * .195, -r * .45 + (j % 2 ? -r * .18 : 0)); ctx.lineTo(r * .78, -r * .3); ctx.ellipse(0, -r * .4, r * .78, r * .6, 0, 0, Math.PI); ctx.fill();
+      const im = S.cria && S.cria.naturalWidth ? S.cria : (window.__game && null);
+      const baby = babyImg();
+      if (baby && baby.naturalWidth) { const bw = r * 3.2, bh = bw * baby.naturalHeight / baby.naturalWidth; ctx.drawImage(baby, -bw * .5, -r * .5 - bh * k + bob - bh * .05, bw, bh); }
+      else { ctx.font = `${r * 1.6}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('🦖', 0, -r * .5 - r * .8 * k); }
+      ctx.fillStyle = '#e9dcc0'; ctx.beginPath(); ctx.ellipse(0, -r * .25, r * .8, r * .42, 0, 0, Math.PI); ctx.fill();
+    }
+    ctx.restore();
+  }
+  let farCache = null;
+  function farImg() { if (farCache) return farCache; try { const s = (window.ETAPAS.huevos || {}).fondo || host().AS.far; if (s) { farCache = new Image(); farCache.src = s; } } catch (_) {} return farCache; }
+  let babyCache = null;
+  function babyImg() { if (S.cria) return S.cria; if (babyCache) return babyCache; try { const s = host().AS.still; if (s) { babyCache = new Image(); babyCache.src = s; } } catch (_) {} return babyCache; }
+  function hud(W, H, v) {
+    // contador y reloj
+    ctx.fillStyle = 'rgba(30,18,8,.55)'; ctx.beginPath(); ctx.roundRect(W / 2 - 150, H * (v ? .2 : .19) - 26, 300, 52, 26); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '800 28px Nunito, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let t = `🐣 ${S.born} / ${S.n}`; if (S.tEnd && !S.over) t += `   ⏱️ ${Math.max(0, Math.ceil(S.tEnd - performance.now() / 1000))}`;
+    ctx.fillText(t, W / 2, H * (v ? .2 : .19));
+    if (S.over) { ctx.font = `900 ${v ? 40 : 46}px Nunito, Arial`; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(40,20,5,.8)'; const m = S.born === S.n ? '¡Nacieron todas!' : `¡Nacieron ${S.born}!`; ctx.strokeText(m, W / 2, H * .34); ctx.fillStyle = '#ffd34a'; ctx.fillText(m, W / 2, H * .34); }
+    if (cap && performance.now() / 1000 < cap.until) {
+      ctx.font = `700 ${v ? 28 : 24}px Nunito, Arial`; const words = cap.t.split(' '), lines = [], mw = W * .8; let cur = '';
+      for (const w of words) { const n = cur ? cur + ' ' + w : w; if (ctx.measureText(n).width > mw && cur) { lines.push(cur); cur = w; } else cur = n; } if (cur) lines.push(cur);
+      const lh = v ? 34 : 30, y0 = H * .07;
+      lines.forEach((l, i) => { const y = y0 + i * lh; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(20,10,5,.85)'; ctx.strokeText(l, W / 2, y); ctx.fillStyle = '#fff'; ctx.fillText(l, W / 2, y); });
+    }
+    ctx.textBaseline = 'alphabetic';
+  }
+  function frame(t) {
+    raf = 0; if (!S) { cv && (cv.style.display = 'none'); return; }
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    fitCanvas(); const { W } = dims(), k = cv.width / W; ctx.setTransform(k, 0, 0, k, 0, 0);
+    step(dt); if (S) draw();
+    raf = requestAnimationFrame(frame);
+  }
+  window.Huevos = Huevos;
+  window.__huevos = { get S() { return S; }, tap, lay };
+})();

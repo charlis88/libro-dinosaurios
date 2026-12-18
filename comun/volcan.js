@@ -28,7 +28,7 @@
   }
   function show(on) {
     make(); cv.style.display = on ? 'block' : 'none';
-    ['ctrl', 'moveWrap'].forEach(id => { const el = document.getElementById(id); if (el) { if (on) { el.dataset.vHid = el.hidden ? '1' : ''; el.hidden = true; } else if (el.dataset.vHid !== '1') el.hidden = false; } });
+    ['ctrl', 'moveWrap', 'runWrap'].forEach(id => { const el = document.getElementById(id); if (el) { if (on) { el.dataset.vHid = el.hidden ? '1' : ''; el.hidden = true; } else if (el.dataset.vHid !== '1') el.hidden = false; } });
     if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   function fitCanvas() {
@@ -102,8 +102,11 @@
     const m = L(), c = cfg(); S.t += dt;
     if (S.phase === 'erupt' && S.t > S.runAt) S.phase = 'run';
     const running = S.phase === 'run' || S.phase === 'erupt';
-    const sp = S.phase === 'hill' ? m.sp * .55 : S.phase === 'done' ? 0 : m.sp;
+    const base = c.corre && c.corre.speed ? c.corre.speed * (c.corre.fps || 24) * m.fw / 720 : m.sp;
+    const sp = S.phase === 'hill' ? base * .55 : S.phase === 'done' ? 0 : base;
     S.dist += sp * dt;
+    if (c.corre && c.corre.steps && sp > 0 && !S.air) { const fi = Math.floor(S.t * (S.phase === 'hill' ? .55 : 1) * (c.corre.fps || 24)) % c.corre.n;
+      if (c.corre.steps.includes(fi) && fi !== S.lastStep) { S.lastStep = fi; tone(75, 38, .2, 'sine', .24); tone(140, 60, .08, 'triangle', .08); S.shake = Math.max(S.shake, .08); } }
     S.shake = Math.max(0, S.shake - dt * .8); S.flash = Math.max(0, S.flash - dt * 1.5);
     // lava: se acerca poco a poco y se aleja con buenos saltos
     const tg = S.phase === 'erupt' ? .34 : S.gapT;
@@ -188,7 +191,7 @@
     // sombra y dinosaurio
     const gy = m.gy - S.lift, hy = gy + S.y;
     ctx.fillStyle = `rgba(0,0,0,${.35 * (1 + S.y / (m.fh * .8))})`; ctx.beginPath(); ctx.ellipse(m.hx, gy + 4, m.fw * .2 * (1 + S.y / (m.fh * 2)), 10, 0, 0, 7); ctx.fill();
-    const fr = S.frames; if (fr.length) { const c = cfg().corre, f = S.phase === 'done' ? fr[0] : fr[Math.floor(S.t * (c.fps || 30)) % fr.length];
+    const fr = S.frames; if (fr.length) { const c = cfg().corre, f = S.phase === 'done' ? fr[0] : fr[Math.floor(S.t * (S.phase === 'hill' ? .55 : 1) * (c.fps || 24)) % fr.length];
       if (f && f.naturalWidth) { ctx.save(); ctx.filter = 'brightness(.95) sepia(.15) saturate(1.15)'; ctx.drawImage(f, m.hx - m.fw / 2, hy - (c.pie || 304) / 405 * m.fh, m.fw, m.fh); ctx.restore();
         // luz roja de la lava sobre el dinosaurio
         ctx.save(); ctx.globalCompositeOperation = 'source-atop'; ctx.restore(); } }
