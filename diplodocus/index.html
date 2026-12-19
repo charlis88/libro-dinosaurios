@@ -250,7 +250,7 @@ function reachStep(dt){const S=G.reach,c=cur();if(!S)return;
   if(S.f>=NOK){S.hold+=dt;if(Math.random()<dt*6){const h=headN();leaves(h.x,h.y,2)}}else S.hold=Math.max(0,S.hold-dt);
   if(S.f>NOK-6&&S.f<NOK&&G.t-(S.nag||-9)>5&&G.t-S.last<.3){S.nag=G.t;sayAgain(4)}
   if(S.hold>.45){S.done=true;S.f=NTOP;const h=headN();sfx('rustle',1,1);leaves(h.x,h.y,16);buzz(40);star(h.x,h.y+60);
-    later(()=>{cineStart('etapas/comer.mp4?v=2',()=>{S.low=40});sfx('rustle',.8,1);[900,1500,2100,2700,3300,3900,4400].forEach((ms,k)=>later(()=>{sfx('chew',.9,rr(.85,1));if(k%2==0)sfx('rustle',.45,rr(1.1,1.4))},ms));later(()=>sfx('gulp',1),4700)},500)}}
+    later(()=>{cineStart('etapas/comer.mp4?v=3',()=>{S.low=40});sfx('rustle',.8,1);[900,1500,2100,2700,3300,3900,4400].forEach((ms,k)=>later(()=>{sfx('chew',.9,rr(.85,1));if(k%2==0)sfx('rustle',.45,rr(1.1,1.4))},ms));later(()=>sfx('gulp',1),4700)},500)}}
 let CVD={};
 function cineVid(src){if(!CVD[src]){const v=document.createElement('video');v.src=src;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';CVD[src]=v}return CVD[src]}
 function cineStart(src,done){const v=cineVid(src);try{v.currentTime=0}catch(_){}const p=v.play();if(p&&p.catch)p.catch(()=>{});G.cine={v,a:0,t0:G.t,done,out:false};G.flash=.6}
