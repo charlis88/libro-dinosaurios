@@ -158,11 +158,11 @@
     S = { k: 'fosil', done, sand, sx: x, SW, SH, mini, mx: mini.getContext('2d', { willReadFrequently: true }), clean: 0, opts: null, pick: null, bad: null, parts: [], dust: [], frame: rockTexture(480, 270), spd: 0, ang: 0 };
     say(c.voz.intro);
   };
-  function fosLay() { const { W, H, v } = dims(); let w, h; if (v) { w = W * .98; h = w * 9 / 16; } else { h = H * .66; w = Math.min(W * .9, h * 16 / 9); h = w * 9 / 16; } return { x: (W - w) / 2, y: v ? H * .22 : H * .14, w, h }; }
+  function fosLay() { const { W, H, v } = dims(); let w, h; if (v) { w = W * .98; h = w * 9 / 16; } else { h = H * .72; w = Math.min(W * .95, h * 2.2); } return { x: (W - w) / 2, y: v ? H * .22 : H * .1, w, h }; }
   function optLay() {
     const { W, H, v } = dims(), b = fosLay();
     if (v) { const bw = W * .8, bh = 110, gap = 24; return S.opts.map((o, i) => ({ ...o, x: W / 2 - bw / 2, y: b.y + b.h + 50 + i * (bh + gap), w: bw, h: bh })); }
-    const bw = W * .22, bh = 96, gap = 30; return S.opts.map((o, i) => ({ ...o, x: W / 2 - (bw * 3 + gap * 2) / 2 + i * (bw + gap), y: b.y + b.h + 26, w: bw, h: bh }));
+    const bw = W * .22, bh = 96, gap = 30; return S.opts.map((o, i) => ({ ...o, x: W / 2 - (bw * 3 + gap * 2) / 2 + i * (bw + gap), y: Math.min(b.y + b.h + 26, H - bh - 14), w: bw, h: bh }));
   }
   function brush(p, dx, dy) {
     const b = fosLay(); if (p.x < b.x || p.x > b.x + b.w || p.y < b.y || p.y > b.y + b.h) return;
@@ -230,7 +230,7 @@
     // roca alrededor
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.roundRect(b.x - 30, b.y - 26, b.w + 60, b.h + 56, 34); ctx.fill();
     ctx.beginPath(); ctx.roundRect(b.x - 24, b.y - 24, b.w + 48, b.h + 48, 30); ctx.clip(); ctx.filter = 'brightness(.62) contrast(1.1)'; ctx.drawImage(S.frame, b.x - 24, b.y - 24, b.w + 48, b.h + 48); ctx.restore();
-    if (im && im.naturalWidth) { ctx.save(); ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 14); ctx.clip(); ctx.drawImage(im, b.x, b.y, b.w, b.h);
+    if (im && im.naturalWidth) { ctx.save(); ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 14); ctx.clip(); { const iw = im.naturalWidth, ih = im.naturalHeight, A = b.w / b.h; let sw = iw, sh = iw / A; if (sh > ih) { sh = ih; sw = ih * A; } ctx.drawImage(im, (iw - sw) / 2, (ih - sh) * .45, sw, sh, b.x, b.y, b.w, b.h); }
       const ig = ctx.createLinearGradient(0, b.y, 0, b.y + 30); ig.addColorStop(0, 'rgba(0,0,0,.45)'); ig.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = ig; ctx.fillRect(b.x, b.y, b.w, 30); ctx.restore(); }
     // la arena tiene espesor: proyecta sombra sobre el fósil
     let sa = 1; if (S.pick) sa = Math.max(0, 1 - (now - S.okT) / 500); else if (S.blow) sa = Math.max(0, 1 - (now - S.blow) / 900);
