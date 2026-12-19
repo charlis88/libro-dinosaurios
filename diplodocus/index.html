@@ -291,7 +291,7 @@ function whipSlow(sp){const k=clamp(sp/AS.flick,.3,1);anim('whip',{fps:8+14*k,fr
 function whipCrack(sp){const W_=G.whip,A=G.A,k=clamp(sp/AS.flick,1,2.6);sfx('whoosh',.6,1.2+.25*k);anim('whip',{fps:20+13*(k-1),from:AS.whipIdx[0],to:AS.whipIdx[2],ev:[[AS.whipIdx[1],()=>{sfx('crack',Math.min(1.6,.8+.35*k),.9+.12*k);G.flash=.25+.2*k;G.shake=.5+.3*k;buzz(40+20*k,30,60);
   const tip=fpt(AS.tailX,AS.tailY);for(let i=0;i<8;i++)G.parts.push({x:tip.x,y:tip.y,vx:rr(-300,300),vy:rr(-300,100),t:0,k:'spark',r:rr(2,5)});pop('¡CRAC!',Math.max(140,tip.x+40),tip.y-30);
   if(inZone()){W_.cracks++;A.st='hit';A.tt=G.t;sfx('roar',.9,1.3);star(alloX(),L.gy-L.rw*.12);if(W_.cracks===1)say(11,true);
-    if(W_.cracks>=W_.need){W_.done=1;later(()=>cineStart('etapas/llora.mp4?v=2',()=>{G.A=null;G.whip=null;const c=cur();c.ok=1;win(c,[12])}),700)}}}]]})}
+    if(W_.cracks>=W_.need){W_.done=1;later(()=>cineStart('etapas/llora.mp4?v=3',()=>{G.A=null;G.whip=null;const c=cur();c.ok=1;win(c,[12])}),700)}}}]]})}
 function alloStep(dt){const A=G.A;if(!A)return;A.ph+=dt;const t=G.t-A.tt;
   if(A.st==='in'){A.x+=.14*dt;if(A.x>=AI()){A.x=AI();A.st='idle';A.tt=G.t;sfx('roar',.6,1.1)}}
   else if(A.st==='idle'&&t>3.2&&!(G.whip&&G.whip.done)){A.st='lunge';A.tt=G.t}
