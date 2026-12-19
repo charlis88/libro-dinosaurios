@@ -158,7 +158,7 @@
     S = { k: 'fosil', done, sand, sx: x, SW, SH, mini, mx: mini.getContext('2d', { willReadFrequently: true }), clean: 0, opts: null, pick: null, bad: null, parts: [], dust: [], frame: rockTexture(480, 270), spd: 0, ang: 0 };
     say(c.voz.intro);
   };
-  function fosLay() { const { W, H, v } = dims(); let w, h; if (v) { w = W * .98; h = w * 9 / 16; } else { h = H * .72; w = Math.min(W * .95, h * 2.2); } return { x: (W - w) / 2, y: v ? H * .22 : H * .1, w, h }; }
+  function fosLay() { const { W, H, v } = dims(); let w, h; if (v) { w = W * .98; h = w * 9 / 16; } else { h = H * .68; w = Math.min(W * .95, h * 2.2); } return { x: (W - w) / 2, y: v ? H * .22 : H * .145, w, h }; }
   function optLay() {
     const { W, H, v } = dims(), b = fosLay();
     if (v) { const bw = W * .8, bh = 110, gap = 24; return S.opts.map((o, i) => ({ ...o, x: W / 2 - bw / 2, y: b.y + b.h + 50 + i * (bh + gap), w: bw, h: bh })); }
