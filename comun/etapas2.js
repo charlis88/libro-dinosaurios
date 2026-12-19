@@ -144,11 +144,11 @@
   // ---- sonido de cepillado: ruido filtrado que suena mientras se mueve la brocha ----
   let BAC = null, bG = null, bF = null;
   function brushAudio() { if (BAC) return; try { BAC = new (window.AudioContext || window.webkitAudioContext)(); const n = BAC.sampleRate * 2, b = BAC.createBuffer(1, n, BAC.sampleRate), d = b.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (.6 + .4 * Math.sin(i / 37)); const src = BAC.createBufferSource(); src.buffer = b; src.loop = true;
-      bF = BAC.createBiquadFilter(); bF.type = 'bandpass'; bF.frequency.value = 2600; bF.Q.value = .9; const hp = BAC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+      let p = 0; for (let i = 0; i < n; i++) { p = p * .82 + (Math.random() * 2 - 1) * .5; d[i] = p * (.85 + .15 * Math.random()); } const src = BAC.createBufferSource(); src.buffer = b; src.loop = true;
+      bF = BAC.createBiquadFilter(); bF.type = 'lowpass'; bF.frequency.value = 2200; bF.Q.value = .3; const hp = BAC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 350;
       bG = BAC.createGain(); bG.gain.value = 0; src.connect(hp).connect(bF).connect(bG).connect(BAC.destination); src.start(); } catch (_) {} }
   function brushSound(speed) { if (!BAC || !bG) return; const m = (() => { try { return host().muted(); } catch (_) { return false; } })();
-    const t = BAC.currentTime, g = m ? 0 : clamp(speed / 1400, 0, 1) * .55; bG.gain.setTargetAtTime(g, t, .04); bF.frequency.setTargetAtTime(2000 + clamp(speed, 0, 1500) * 1.4, t, .05); }
+    const t = BAC.currentTime, g = m ? 0 : Math.pow(clamp(speed / 1600, 0, 1), .8) * .32; bG.gain.setTargetAtTime(g, t, .07); bF.frequency.setTargetAtTime(1500 + clamp(speed, 0, 1500) * .9, t, .1); }
   E.fosil = function (done) {
     const c = cfg().fosil, h = host();
     if (!c) { done(); return; }
@@ -158,7 +158,7 @@
     S = { k: 'fosil', done, sand, sx: x, SW, SH, mini, mx: mini.getContext('2d', { willReadFrequently: true }), clean: 0, opts: null, pick: null, bad: null, parts: [], dust: [], frame: rockTexture(480, 270), spd: 0, ang: 0 };
     say(c.voz.intro);
   };
-  function fosLay() { const { W, H, v } = dims(); const w = v ? W * .94 : W * .56, h = w * 9 / 16; return { x: (W - w) / 2, y: v ? H * .25 : H * .2, w, h }; }
+  function fosLay() { const { W, H, v } = dims(); let w, h; if (v) { w = W * .98; h = w * 9 / 16; } else { h = H * .66; w = Math.min(W * .9, h * 16 / 9); h = w * 9 / 16; } return { x: (W - w) / 2, y: v ? H * .22 : H * .14, w, h }; }
   function optLay() {
     const { W, H, v } = dims(), b = fosLay();
     if (v) { const bw = W * .8, bh = 110, gap = 24; return S.opts.map((o, i) => ({ ...o, x: W / 2 - bw / 2, y: b.y + b.h + 50 + i * (bh + gap), w: bw, h: bh })); }
