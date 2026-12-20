@@ -1,5 +1,5 @@
 /* Etapa "huevos": al llegar, el dinosaurio encuentra su nido y el niño ayuda a que nazcan las crías.
-   window.ETAPAS.huevos = {tipo:'romper'|'brillo', n:6, segundos:15, golpes:4, cria:'etapas/cria.webp',
+   window.ETAPAS.huevos = {tipo:'romper'|'brillo'|'frotar', n:6, segundos:15, golpes:4, cria:'etapas/cria.webp',
                            voz:{go:I, todos:I, algunos:I, dato:I}}
    Huevos.start(ev) — al terminar pone ev.resume.
    v2: entra y sale con fundido, sinIntro (la explicación la da el juego), cáscaras que caen y crías que salen del huevo. */
@@ -7,7 +7,7 @@
   'use strict';
   const host = () => window.__host;
   const cfg = () => (window.ETAPAS || {}).huevos || {};
-  let cv = null, ctx = null, S = null, raf = 0, last = 0, cap = null, AC = null;
+  let rubP = null, rubSnd = 0, cv = null, ctx = null, S = null, raf = 0, last = 0, cap = null, AC = null;
   const rr = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const dims = () => ({ W: host().W, H: host().H, v: host().orient === 'v' });
@@ -25,7 +25,9 @@
     const ui = document.getElementById('ui');
     if (ui && ui.parentNode === stage) stage.insertBefore(cv, ui); else stage.appendChild(cv);
     ctx = cv.getContext('2d');
-    cv.addEventListener('pointerdown', e => { e.preventDefault(); try { host().audio(); } catch (_) {} tap(toLogical(e)); });
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); try { host().audio(); } catch (_) {} rubP = toLogical(e); try { cv.setPointerCapture(e.pointerId); } catch (_) {} tap(rubP); });
+    cv.addEventListener('pointermove', e => { if (!rubP) return; const p = toLogical(e); rub(p, rubP); rubP = p; });
+    ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { rubP = null; }));
   }
   function show(on) {
     make(); cv.style.transition = 'opacity .7s ease';
@@ -68,7 +70,7 @@
     const n = c.n || 6;
     S = { ev, t: 0, eggs: [], tipo: c.tipo || 'romper', n, golpes: c.golpes || 4, lim: c.segundos || 15, tEnd: null, over: false, born: 0, parts: [], pops: [],
       cria: c.cria ? img(c.cria) : null, glow: 0, glowT: 0, glowEvery: .95 };
-    for (let i = 0; i < n; i++) S.eggs.push({ i, hits: 0, born: false, bt: 0, wob: 0, seed: Math.random() * 100, hue: rr(-8, 8) });
+    for (let i = 0; i < n; i++) S.eggs.push({ i, heat: 0, hits: 0, born: false, bt: 0, wob: 0, seed: Math.random() * 100, hue: rr(-8, 8) });
     show(true);
     const d = c.sinIntro ? 1.1 : say(c.voz && c.voz.go);
     setTimeout(() => { if (S) { S.tEnd = performance.now() / 1000 + S.lim; S.tick = -1; S.pops.push({ x: dims().W / 2, y: dims().H * .45, t: 0, txt: '¡YA!' }); tone(660, 990, .15, 'triangle', .1); } }, Math.min(d, 7) * 1000);
@@ -90,6 +92,7 @@
     if (!S || S.over || !S.tEnd) return;
     const L = lay();
     S.eggs.forEach((e, i) => { if (e.born) return; const q = L.pos[i]; if (Math.hypot(p.x - q.x, (p.y - (q.y - L.er * .6)) * .8) > L.er * 1.2) return;
+      if (S.tipo === 'frotar') { e.wob = Math.max(e.wob, .15); return; }
       if (S.tipo === 'brillo' && S.glow !== i) { e.wob = .25; tone(260, 200, .08, 'triangle', .04); return; }
       e.hits++; e.wob = .35; crack(); buzz(25);
       for (let k = 0; k < 3; k++) shard(q, L, rr(4, 8), 220);
@@ -98,6 +101,24 @@
         for (let k = 0; k < 10; k++) shard(q, L, rr(8, 16), 380);
         S.pops.push({ x: q.x, y: q.y - L.er * 2.2, t: 0 });
         if (S.tipo === 'brillo') nextGlow();
+        if (S.born === S.n) end(); }
+    });
+  }
+  // frotar: pasar el dedo por encima del huevo lo calienta; al llegar al máximo, nace la cría
+  function rub(p, p0) {
+    if (!S || S.tipo !== 'frotar' || S.over || !S.tEnd) return;
+    const L = lay(), d = Math.hypot(p.x - p0.x, p.y - p0.y); if (d < 1) return;
+    S.eggs.forEach((e, i) => { if (e.born) return; const q = L.pos[i], cx = q.cx != null ? q.cx : q.x, cy = q.cy != null ? q.cy : q.y - L.er * .6, rx = q.rx || L.er, ry = q.ry || L.er;
+      if (((p.x - cx) / (rx * 1.25)) ** 2 + ((p.y - cy) / (ry * 1.25)) ** 2 > 1) return;
+      const before = Math.floor(e.heat * S.golpes);
+      e.heat = Math.min(1, e.heat + d / (rx * 16)); e.wob = Math.max(e.wob, .12 + e.heat * .2);
+      const now = performance.now(); if (now - rubSnd > 90) { rubSnd = now; tone(180 + e.heat * 260, 150 + e.heat * 240, .07, 'sine', .035); }
+      if (Math.random() < .5) S.parts.push({ x: p.x + rr(-12, 12), y: p.y + rr(-12, 12), vx: rr(-40, 40), vy: rr(-120, -50), t: 0, life: .7, rot: 0, vr: 0, spark: 1, r: rr(3, 7) });
+      e.hits = Math.floor(e.heat * S.golpes);
+      if (e.hits > before && e.hits < S.golpes) { crack(); buzz(20); }
+      if (e.heat >= 1) { e.born = true; e.bt = 0; S.born++; chirp(); crack(); buzz(40, 30, 40); try { host().G.stars++; } catch (_) {}
+        for (let k = 0; k < 10; k++) shard(q, L, rr(8, 16), 380);
+        S.pops.push({ x: cx, y: cy - ry * 2.2, t: 0 });
         if (S.born === S.n) end(); }
     });
   }
@@ -120,7 +141,7 @@
       if (S.tipo === 'brillo') { S.glowT += dt; const every = Math.max(.55, S.glowEvery - S.born * .06); if (S.glowT > every) nextGlow(); }
       if (left <= 0) end();
     }
-    S.parts.forEach(p => { p.t += dt; if (p.rest) return; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 1100 * dt; p.rot += p.vr * dt;
+    S.parts.forEach(p => { p.t += dt; if (p.rest) return; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.spark ? -60 : 1100) * dt; p.rot += p.vr * dt;
       if (p.floor && p.y > p.floor && p.vy > 0) { p.y = p.floor; p.vy *= -.28; p.vx *= .45; p.vr *= .4; if (Math.abs(p.vy) < 60) p.rest = 1; } });
     S.parts = S.parts.filter(p => p.t < p.life);
     S.pops.forEach(p => { p.t += dt; p.y -= 50 * dt; }); S.pops = S.pops.filter(p => p.t < 1.2);
@@ -141,7 +162,8 @@
     // huevos
     if (L.photo) [...S.eggs].sort((a, b) => L.pos[a.i].cy - L.pos[b.i].cy).forEach(e => drawPhotoEgg(e, L.pos[e.i], L)); else S.eggs.forEach((e, i) => drawEgg(e, L.pos[i], L.er, i));
     // cáscaras
-    S.parts.forEach(p => { const a = clamp((p.life - p.t) / .8, 0, 1); ctx.globalAlpha = a; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    S.parts.forEach(p => { if (!p.spark) return; const a = clamp(1 - p.t / p.life, 0, 1); ctx.fillStyle = `rgba(255,${190 + Math.round(60 * a)},90,${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + a * .6), 0, 7); ctx.fill(); });
+    S.parts.forEach(p => { if (p.spark) return; const a = clamp((p.life - p.t) / .8, 0, 1); ctx.globalAlpha = a; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); p.pts.forEach(([x, y], i) => i ? ctx.lineTo(x + 2, y + 3) : ctx.moveTo(x + 2, y + 3)); ctx.fill();
       ctx.fillStyle = '#efe3c8'; ctx.beginPath(); p.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = 'rgba(120,95,60,.7)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(p.pts[0][0] * .3, p.pts[0][1] * .3, 2, 0, 7); ctx.fill();
@@ -165,6 +187,7 @@
   function drawEgg(e, q, r, i) {
     ctx.save(); ctx.translate(q.x, q.y);
     if (e.wob > 0) ctx.rotate(Math.sin(S.t * 60) * .12 * e.wob / .35);
+    if (S.tipo === 'frotar' && !e.born && e.heat > 0) { const k = e.heat * (.75 + .25 * Math.sin(S.t * 9)); const gg = ctx.createRadialGradient(0, -r * .55, r * .3, 0, -r * .55, r * 1.9); gg.addColorStop(0, `rgba(255,170,60,${.7 * k})`); gg.addColorStop(1, 'rgba(255,120,20,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, -r * .55, r * 1.9, 0, 7); ctx.fill(); }
     const glow = S.tipo === 'brillo' && S.glow === i && !e.born && S.tEnd && !S.over;
     if (glow) { const k = .6 + .4 * Math.sin(S.t * 14); const gg = ctx.createRadialGradient(0, -r * .4, r * .3, 0, -r * .4, r * 2); gg.addColorStop(0, `rgba(255,240,120,${.9 * k})`); gg.addColorStop(1, 'rgba(255,200,40,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, -r * .4, r * 2, 0, 7); ctx.fill(); }
     const EI = cfg().huevo ? img(cfg().huevo) : null, CI = cfg().cria ? img(cfg().cria) : null;
@@ -204,6 +227,7 @@
     const f = photo(), CI = cfg().cria ? img(cfg().cria) : null, fw = f.naturalWidth, fh = f.naturalHeight;
     const glow = S.tipo === 'brillo' && S.glow === e.i && !e.born && S.tEnd && !S.over;
     if (glow) { const k = .6 + .4 * Math.sin(S.t * 14); const gg = ctx.createRadialGradient(q.cx, q.cy, q.ry * .4, q.cx, q.cy, q.rx * 1.9); gg.addColorStop(0, `rgba(255,240,130,${.75 * k})`); gg.addColorStop(1, 'rgba(255,200,40,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(q.cx, q.cy, q.rx * 1.9, 0, 7); ctx.fill(); }
+    if (S.tipo === 'frotar' && !e.born && e.heat > 0) { const k = e.heat * (.75 + .25 * Math.sin(S.t * 9)); const gg = ctx.createRadialGradient(q.cx, q.cy, q.ry * .3, q.cx, q.cy, q.rx * 1.8); gg.addColorStop(0, `rgba(255,170,60,${.7 * k})`); gg.addColorStop(1, 'rgba(255,120,20,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.ellipse(q.cx, q.cy, q.rx * 1.8, q.ry * 1.8, 0, 0, 7); ctx.fill(); }
     if (!e.born) {
       if (e.wob > 0) {   // el huevo de la foto se tambalea: lo recortamos y lo giramos un poquito
         const a = Math.sin(S.t * 55) * .1 * e.wob / .35;
