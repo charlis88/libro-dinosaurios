@@ -245,23 +245,29 @@
     } else if (CI && CI.naturalWidth) {
       const u = clamp(e.bt / 1.1, 0, 1), k = 1 - Math.pow(1 - u, 3), w = q.rx * 2.9, h = w * CI.naturalHeight / CI.naturalWidth;
       const hop = e.bt > 1.1 ? Math.abs(Math.sin((e.bt - 1.1) * 4)) * q.ry * .12 * Math.max(0, 1 - (e.bt - 1.1) / 3) : 0, wig = e.bt < 1.2 ? Math.sin(e.bt * 24) * .08 * (1 - u) : Math.sin(e.bt * 3) * .03;
-      if (S.tipo === 'frotar') {   // huevo abierto: la parte de arriba se rompió y se ve el interior oscuro con el borde quebrado
-        const rimY = q.cy - q.ry * .05, zz = [];
-        for (let j = 0; j <= 16; j++) { const r1 = Math.sin(e.seed * 7.3 + j * 12.9) * .5 + .5; zz.push([q.cx - q.rx * 1.05 + j * q.rx * 2.1 / 16, rimY + (j % 2 ? -q.ry * (.06 + .14 * r1) : q.ry * (.02 + .05 * r1))]); }
-        ctx.save(); ctx.beginPath(); ctx.ellipse(q.cx, q.cy, q.rx * 1.01, q.ry * 1.02, 0, 0, 7); ctx.clip();
-        ctx.beginPath(); ctx.moveTo(q.cx - q.rx * 1.2, q.cy - q.ry * 1.3); ctx.lineTo(q.cx + q.rx * 1.2, q.cy - q.ry * 1.3); zz.slice().reverse().forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath();
-        ctx.save(); ctx.clip(); const up = q.ry * 1.9;   // lo que hay detrás del huevo: el mismo nido de la foto, un poco más arriba
-        ctx.filter = 'blur(2px) brightness(.85)'; ctx.drawImage(f, (q.sx - q.srx * 1.2) * fw, (q.sy - q.sry * 1.3) * fh - up / cover().s, q.srx * 2.4 * fw, q.sry * 1.4 * fh, q.cx - q.rx * 1.2, q.cy - q.ry * 1.3, q.rx * 2.4, q.ry * 1.4); ctx.filter = 'none';
-        const ig = ctx.createLinearGradient(0, rimY - q.ry * .45, 0, rimY + q.ry * .1); ig.addColorStop(0, 'rgba(40,25,10,0)'); ig.addColorStop(1, 'rgba(40,25,10,.75)'); ctx.fillStyle = ig; ctx.fillRect(q.cx - q.rx * 1.2, q.cy - q.ry * 1.3, q.rx * 2.4, q.ry * 1.4); ctx.restore();
-        // borde interior de la cáscara (se ve el grosor y la sombra adentro)
-        ctx.beginPath(); zz.forEach(([x, y], k) => k ? ctx.lineTo(x, y + q.ry * .07) : ctx.moveTo(x, y + q.ry * .07)); ctx.strokeStyle = 'rgba(60,40,20,.55)'; ctx.lineWidth = Math.max(4, q.rx * .08); ctx.stroke();
-        ctx.beginPath(); zz.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.strokeStyle = '#f2e6cc'; ctx.lineWidth = Math.max(3, q.rx * .05); ctx.lineJoin = 'miter'; ctx.stroke();
-        ctx.strokeStyle = 'rgba(70,45,20,.6)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+      const vac = cfg().fondoVacio ? img(cfg().fondoVacio) : null, cvr2 = cover();
+      if (S.tipo === 'frotar' && vac && vac.naturalWidth && cvr2) {   // donde estaba el huevo queda el nido vacío
+        ctx.save(); ctx.beginPath(); ctx.ellipse(q.cx, q.cy, q.rx * 1.1, q.ry * 1.12, 0, 0, 7); ctx.clip(); ctx.drawImage(vac, cvr2.x, cvr2.y, cvr2.w, cvr2.h); ctx.restore();
       } else { ctx.save(); ctx.filter = 'blur(6px)'; ctx.fillStyle = 'rgba(105,70,40,.85)'; ctx.beginPath(); ctx.ellipse(q.cx, q.cy + q.ry * .2, q.rx * .95, q.ry * .9, 0, 0, 7); ctx.fill(); ctx.restore(); }
       // la cría sube desde dentro del huevo
+      if (!(S.tipo === 'frotar' && vac && vac.naturalWidth)) {
       ctx.save(); ctx.beginPath(); ctx.rect(q.cx - w, q.cy - h * 2, w * 2, h * 2 + q.ry * 1.05); ctx.clip();
-      ctx.translate(q.cx, q.cy + q.ry * 1.05); ctx.rotate(wig); ctx.drawImage(CI, -w * .5, -h + (1 - k) * h * .75 - hop, w, h); ctx.restore();
+      ctx.translate(q.cx, q.cy + q.ry * 1.05); ctx.rotate(wig); ctx.drawImage(CI, -w * .5, -h + (1 - k) * h * .75 - hop, w, h); ctx.restore(); }
       // la mitad de abajo de la cáscara de la foto tapa a la cría mientras sale
+      if (S.tipo === 'frotar' && vac && vac.naturalWidth) {   // la mitad de abajo del cascarón queda, con el borde quebrado
+        const rimY = q.cy + q.ry * .12, zz = []; for (let j = 0; j <= 14; j++) { const r1 = Math.sin(e.seed * 7.3 + j * 12.9) * .5 + .5; zz.push([q.cx - q.rx * 1.05 + j * q.rx * 2.1 / 14, rimY + (j % 2 ? -q.ry * (.05 + .16 * r1) : q.ry * (.02 + .06 * r1))]); }
+        ctx.save(); ctx.beginPath(); ctx.moveTo(q.cx - q.rx * 1.2, q.cy + q.ry * 1.3); ctx.lineTo(q.cx + q.rx * 1.2, q.cy + q.ry * 1.3); zz.slice().reverse().forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath(); ctx.clip();
+        ctx.beginPath(); ctx.ellipse(q.cx, q.cy, q.rx * 1.01, q.ry * 1.02, 0, 0, 7); ctx.clip();
+        ctx.drawImage(f, (q.sx - q.srx * 1.1) * fw, (q.sy - q.sry * 1.1) * fh, q.srx * 2.2 * fw, q.sry * 2.2 * fh, q.cx - q.rx * 1.1, q.cy - q.ry * 1.1, q.rx * 2.2, q.ry * 2.2);
+        const sh = ctx.createLinearGradient(0, rimY - q.ry * .2, 0, rimY + q.ry * .35); sh.addColorStop(0, 'rgba(60,40,20,.55)'); sh.addColorStop(1, 'rgba(60,40,20,0)'); ctx.fillStyle = sh; ctx.fillRect(q.cx - q.rx * 1.2, rimY - q.ry * .3, q.rx * 2.4, q.ry * .7); ctx.restore();
+        ctx.save(); ctx.beginPath(); zz.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.strokeStyle = 'rgba(243,232,208,.85)'; ctx.lineWidth = Math.max(1.5, q.rx * .02); ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+        if (CI && CI.naturalWidth) {   // la cría salta fuera del cascarón y se queda delante
+          const u = clamp(e.bt / .9, 0, 1), k = 1 - Math.pow(1 - u, 3), w = q.rx * 2.4 * (.45 + .55 * k), h = w * CI.naturalHeight / CI.naturalWidth;
+          const footY = rimY + (q.ry * 1.05 - q.ry * .1) * k - Math.sin(u * Math.PI) * q.ry * .9, hop = e.bt > .9 ? Math.abs(Math.sin((e.bt - .9) * 5)) * q.ry * .1 * Math.max(0, 1 - (e.bt - .9) / 3) : 0;
+          ctx.save(); ctx.translate(q.cx + q.rx * .1 * k, footY - hop); ctx.rotate(e.bt < 1 ? Math.sin(e.bt * 20) * .06 * (1 - u) : Math.sin(e.bt * 3) * .02);
+          ctx.fillStyle = 'rgba(30,20,10,.3)'; ctx.beginPath(); ctx.ellipse(0, 2 + hop, w * .3, h * .08, 0, 0, 7); ctx.fill();
+          ctx.drawImage(CI, -w * .55, -h * .97, w, h); ctx.restore(); }
+        return; }
       const sa = clamp(1 - (e.bt - 1.0) / .6, 0, 1);
       if (sa > 0) { ctx.save(); ctx.globalAlpha = sa; ctx.beginPath(); ctx.rect(q.cx - q.rx * 1.2, q.cy + q.ry * .05, q.rx * 2.4, q.ry * 1.3); ctx.clip(); ctx.beginPath(); ctx.ellipse(q.cx, q.cy, q.rx * 1.02, q.ry * 1.04, 0, 0, 7); ctx.clip();
         ctx.drawImage(f, (q.sx - q.srx * 1.1) * fw, (q.sy - q.sry * 1.1) * fh, q.srx * 2.2 * fw, q.sry * 2.2 * fh, q.cx - q.rx * 1.1, q.cy - q.ry * 1.1, q.rx * 2.2, q.ry * 2.2);
