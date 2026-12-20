@@ -1,7 +1,9 @@
 // Tiranosaurio rex en realidad aumentada: tamaño real, pisadas que retumban, viene cuando lo llamas, le lanzas piedras o una pelota,
 // le das carne o le sueltas una presa viva donde quieras, ruge con la boca cerrada, se echa a descansar.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=10';
+import {armar} from '../ra-comun/armar.js?v=11';
+import {usarProps, prop, huevo, botella} from '../ra-comun/props.js?v=2';
+usarProps(['roca', 'pelota']);
 
 let rex = null, rexG = null, meatG = null, preyG = null, busy = false, energy = 1, ko = false, lastBreath = 0, stepPh = 0;
 const say = t => ra.msg(t);
@@ -85,7 +87,7 @@ function throwIt(kind) {
   const geo = kind === 'piedra' ? new THREE.DodecahedronGeometry(.06 * ra.k, 0) : kind === 'botella' ? new THREE.CylinderGeometry(.035 * ra.k, .045 * ra.k, .25 * ra.k, 14) : new THREE.SphereGeometry(.11 * ra.k, 18, 12);
   const mat = kind === 'piedra' ? new THREE.MeshStandardMaterial({color: 0x7b7468, roughness: 1, flatShading: true}) : kind === 'botella' ? new THREE.MeshStandardMaterial({color: 0x2f7d4a, roughness: .1, metalness: .1, transparent: true, opacity: .8}) : new THREE.MeshStandardMaterial({color: 0xffffff, roughness: .5});
   if (kind === 'pelota') { const c = document.createElement('canvas'); c.width = 64; c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 32); x.fillStyle = '#e0302a'; for (let i = 0; i < 4; i++) x.fillRect(i * 16, 0, 8, 32); mat.map = new THREE.CanvasTexture(c) }
-  const o = new THREE.Mesh(geo, mat); o.castShadow = true; const start = cam.clone().add(new THREE.Vector3(0, -.25 * ra.k, 0)); o.position.copy(start); ra.world.add(o);
+  let o = kind === 'botella' ? botella(.25) : prop(kind === 'piedra' ? 'roca' : 'pelota', kind === 'piedra' ? .13 : .22, true); if (o) o.scale.multiplyScalar(ra.k); else { o = new THREE.Mesh(geo, mat); o.castShadow = true } const start = cam.clone().add(new THREE.Vector3(0, -.25 * ra.k, 0)); o.position.copy(start); ra.world.add(o);
   const T = .75, g = 9.8 * ra.k, vel = head.clone().sub(start).divideScalar(T); vel.y += .5 * g * T; let t = 0, hit = false, rolling = false;
   const tick = dt => { t += dt; if (!o.parent) { ra.tickers.splice(ra.tickers.indexOf(tick), 1); return }
     if (!rolling) { vel.y -= g * dt; o.position.addScaledVector(vel, dt); o.rotation.x += dt * 8; o.rotation.y += dt * 6;

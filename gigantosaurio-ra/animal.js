@@ -1,7 +1,7 @@
 // Gigantosaurio en realidad aumentada: se compara con un Tiranosaurio que aparece a su lado, bebe la lluvia mirando al cielo,
 // se acerca a mostrarte sus dientes (el teléfono vibra), come carne y ruge.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=10';
+import {armar} from '../ra-comun/armar.js?v=11';
 
 let gi = null, giG = null, rexG = null, rex = null, meatG = null, busy = false;
 const say = t => ra.msg(t);

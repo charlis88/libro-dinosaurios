@@ -1,7 +1,9 @@
 // Diplodocus en realidad aumentada: chasquea su cola como un látigo (el teléfono vibra), baja el cuello larguísimo para comer
 // los helechos que pones, se traga piedras para hacer la digestión y lanza su llamado.
 import {RA, THREE, rnd} from '../ra-comun/core-en.js';
-import {armar} from '../ra-comun/armar.js?v=10';
+import {armar} from '../ra-comun/armar.js?v=11';
+import {usarProps, prop, huevo, botella} from '../ra-comun/props.js?v=2';
+usarProps(['roca']);
 
 let dp = null, dpG = null, busy = false, fernTex = null, stepPh = 0;
 const say = t => ra.msg(t);
@@ -68,7 +70,7 @@ function fern(p) {
   });
 }
 function stone(p) {
-  const s = new THREE.Mesh(new THREE.SphereGeometry(.18, 20, 14), new THREE.MeshStandardMaterial({color: 0x9b948a, roughness: .35})); s.scale.set(1, .75, 1.15); s.position.copy(p); s.position.y = .14; s.castShadow = true; ra.world.add(s); take();
+  let s = prop('roca', .4); if (s) s.position.copy(p).setY(0); else { s = new THREE.Mesh(new THREE.SphereGeometry(.18, 20, 14), new THREE.MeshStandardMaterial({color: 0x9b948a, roughness: .35})); s.scale.set(1, .75, 1.15); s.position.copy(p); s.position.y = .14; s.castShadow = true } ra.world.add(s); take();
   say('🪨 A smooth stone! Diplodocus swallowed stones to help grind up the leaves.');
   dp.approach(p, NOSE - .5, () => {
     dp.act('Comer', 5, () => { free(); rest(); say('🪨 It swallowed it! The stones in its belly ground the leaves, like a blender.') }, [[1.6, () => { ra.play('gulp', 1); ra.world.remove(s) }]]);

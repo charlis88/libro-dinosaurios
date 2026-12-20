@@ -2,6 +2,7 @@
 // Se activa solo desde armar.js (todas las páginas de dinosaurios lo usan).
 import {THREE} from './core.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {usarProps, prop, huevo} from './props.js?v=2';
 
 // largo y ancho del huevo (cm), cuántos, y si se han encontrado (true), si es de su familia ('fam') o estimado (false)
 const HUEVOS = {
@@ -57,16 +58,14 @@ export function extras(ra, o = {}) {
     const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#efe4cc'); g.addColorStop(1, '#d8c7a4'); x.fillStyle = g; x.fillRect(0, 0, 512, 256);
     for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${90 + Math.random() * 40},${60 + Math.random() * 30},${30 + Math.random() * 20},${.15 + Math.random() * .5})`; x.beginPath(); x.ellipse(Math.random() * 512, Math.random() * 256, .6 + Math.random() * 3.5, .6 + Math.random() * 2.5, Math.random() * 3, 0, 7); x.fill() }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t }
-  function makeEggs() {
-    const g = new THREE.Group(), L = H.L / 100, W = H.W / 100;
-    const geo = new THREE.SphereGeometry(.5, 40, 28), pos = geo.attributes.position;   // forma de huevo: una punta más fina
-    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), k = y > 0 ? 1 - .18 * (y / .5) : 1; pos.setX(i, pos.getX(i) * k); pos.setZ(i, pos.getZ(i) * k) } geo.computeVertexNormals();
-    const mat = new THREE.MeshStandardMaterial({map: eggTex(), roughness: .75});
-    const nest = new THREE.Mesh(new THREE.TorusGeometry(Math.max(L, W) * (H.n > 2 ? 1.05 : .8), Math.max(L, W) * .28, 10, 32).rotateX(Math.PI / 2).scale(1, .45, 1), new THREE.MeshStandardMaterial({color: 0x7a5a36, roughness: 1}));
-    nest.position.y = Math.max(L, W) * .08; nest.receiveShadow = nest.castShadow = true; g.add(nest);
-    for (let i = 0; i < H.n; i++) { const e = new THREE.Mesh(geo, mat); e.scale.set(W, L, W); const a = i / H.n * Math.PI * 2 + .4, rr = H.n > 1 ? Math.max(L, W) * .45 : 0;
-      e.position.set(Math.cos(a) * rr, W * .5, Math.sin(a) * rr); e.rotation.set(Math.PI / 2 - .15, 0, a + Math.PI / 2); e.castShadow = e.receiveShadow = true; g.add(e) }
-    const lb = label('🥚 ' + cm(H.L, en)); lb.position.y = Math.max(L, W) + .14; g.add(lb); return g }
+  usarProps(['nido']);
+  function makeEggs() {   // nido de verdad (modelo 3D) con huevos de foto real, a tamaño real
+    const g = new THREE.Group(), L = H.L / 100, W = H.W / 100, D = Math.max(L, W) * (H.n > 2 ? 2.6 : 2.1);
+    const nest = prop('nido', D); if (nest) g.add(nest);
+    const lift = nest ? D * .1 : 0;
+    for (let i = 0; i < H.n; i++) { const e = huevo(L, W); const a = i / H.n * Math.PI * 2 + .4, rr = H.n > 1 ? Math.max(L, W) * .42 : 0;
+      e.position.set(Math.cos(a) * rr, lift + W * .45, Math.sin(a) * rr); e.rotation.set(Math.PI / 2 - .25, 0, a + Math.PI / 2); g.add(e) }
+    const lb = label('🥚 ' + cm(H.L, en)); lb.position.y = lift + Math.max(L, W) + .14; g.add(lb); return g }
   $('exEgg').onclick = () => {
     if (!H) return;
     if (eggs) { ra.world.remove(eggs); eggs = null; $('exEgg').classList.remove('on'); return }

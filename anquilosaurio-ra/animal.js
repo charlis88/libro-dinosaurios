@@ -1,7 +1,9 @@
 // Anquilosaurio en realidad aumentada: el niño le lanza cosas y él se voltea y las batea con el mazo de su cola;
 // escarba raíces donde el niño las pone, se agacha con su armadura y brama.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=10';
+import {armar} from '../ra-comun/armar.js?v=11';
+import {usarProps, prop, huevo, botella} from '../ra-comun/props.js?v=2';
+usarProps(['pelota', 'coco', 'calabaza']);
 
 let ak = null, akG = null, busy = false, rootTex = null, stepPh = 0, kind = 0;
 const say = t => ra.msg(t);
@@ -54,6 +56,7 @@ function update() {
   }
 }
 function makeThing(T) {
+  { const real = prop(T.n, T.r * 2, true); if (real) return real }
   const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({color: T.c, roughness: T.n === 'pelota' ? .45 : .8});
   const s = new THREE.Mesh(new THREE.SphereGeometry(T.r, 24, 16), m); s.castShadow = true; if (T.n === 'calabaza') s.scale.set(1, .75, 1); g.add(s);
   if (T.n === 'pelota') { const b = new THREE.Mesh(new THREE.TorusGeometry(T.r * 1.001, .02, 8, 32), new THREE.MeshStandardMaterial({color: 0xffffff})); g.add(b) }

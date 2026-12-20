@@ -1,7 +1,9 @@
 // Paquicefalosaurio en realidad aumentada: un rival aparece donde tocas y los dos chocan sus cascos (el teléfono vibra),
 // embiste una roca que pones en el piso y la hace rodar, brama y corre alrededor del niño.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=10';
+import {armar} from '../ra-comun/armar.js?v=11';
+import {usarProps, prop, huevo, botella} from '../ra-comun/props.js?v=2';
+usarProps(['roca']);
 
 let pa = null, paG = null, rivG = null, riv = null, busy = false, stepPh = 0, rock = null;
 const say = t => ra.msg(t);
@@ -78,7 +80,7 @@ function rockAt(p) {
   take();
   if (rock) ra.world.remove(rock);
   const g = new THREE.IcosahedronGeometry(.35, 1); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const k = .85 + Math.random() * .3; P.setXYZ(i, P.getX(i) * k, P.getY(i) * k, P.getZ(i) * k) } g.computeVertexNormals();
-  rock = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x8d8a84, roughness: .95, flatShading: true})); rock.castShadow = true; rock.position.copy(p).setY(.33); ra.world.add(rock);
+  rock = prop('roca', .85); if (rock) rock.position.copy(p).setY(0); else { rock = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x8d8a84, roughness: .95, flatShading: true})); rock.castShadow = true; rock.position.copy(p).setY(.33) } ra.world.add(rock);
   say('🪨 ¡Una roca! Mira cómo baja la cabeza para embestirla…');
   pa.approach(p, NOSE + .1, () => {
     pa.act('Cabezazo', 1.6, () => { free(); rest(); say('💪 ¡Rodó lejos! Su cabeza era como un casco de bombero, pero de hueso.') }, [[.55, () => {

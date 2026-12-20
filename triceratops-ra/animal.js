@@ -1,6 +1,8 @@
 // Triceratops en realidad aumentada: come helechos donde el niño los pone, embiste un tronco, muestra la gola, brama y descansa.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=10';
+import {armar} from '../ra-comun/armar.js?v=11';
+import {usarProps, prop, huevo, botella} from '../ra-comun/props.js?v=2';
+usarProps(['tronco']);
 
 let tri = null, triG = null, busy = false, fernTex = null, log = null;
 const say = t => ra.msg(t);
@@ -58,6 +60,7 @@ function fern(p) {
 // ---------- charge: a fallen log the boy places; the Triceratops knocks it away ----------
 function makeLog() {
   const g = new THREE.Group(), bark = new THREE.MeshStandardMaterial({color: 0x6b4a2b, roughness: 1}), cut = new THREE.MeshStandardMaterial({color: 0xc9a46a, roughness: .9});
+  const real = prop('tronco', 2.6); if (real) { g.add(real); return g }
   const c = new THREE.Mesh(new THREE.CylinderGeometry(.35, .4, 2.6, 18, 1), [bark, cut, cut]); c.rotation.z = Math.PI / 2; c.position.y = .37; c.castShadow = true; g.add(c); return g
 }
 function charge(p) {

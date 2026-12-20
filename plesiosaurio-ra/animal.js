@@ -1,7 +1,9 @@
 // Plesiosaurio en realidad aumentada: un reptil marino de cuello larguísimo que nada por el aire como en el mar.
 // Estira el cuello para atrapar el pez que sueltas, baja al fondo a tragar piedritas, mira a su alrededor, sube a respirar y aletea (el teléfono vibra).
 import {RA, THREE, rnd, attach} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=10';
+import {armar} from '../ra-comun/armar.js?v=11';
+import {usarProps, prop} from '../ra-comun/props.js?v=2';
+usarProps(['roca']);
 import {flyer} from '../ra-comun/vuelo.js';
 import {sea} from '../ra-comun/mar.js';
 
@@ -79,8 +81,7 @@ function fishAt(p) {
 // ---------- stones: it dives to the floor and swallows pebbles to sink better ----------
 function stonesAt(p) {
   if (busy) return; take(); const g = new THREE.Group();
-  for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.DodecahedronGeometry(.1 + Math.random() * .06, 0), new THREE.MeshStandardMaterial({color: new THREE.Color().setHSL(.08, .1, .35 + Math.random() * .25), roughness: .9}));
-    s.position.set(rnd(-.4, .4), .08, rnd(-.4, .4)); s.rotation.set(rnd(0, 3), rnd(0, 3), 0); g.add(s) }
+  for (let i = 0; i < 5; i++) { let s = prop('roca', rnd(.2, .32)); if (s) { s.position.set(rnd(-.4, .4), 0, rnd(-.4, .4)); s.rotation.y = rnd(0, 6) } else { s = new THREE.Mesh(new THREE.DodecahedronGeometry(.1 + Math.random() * .06, 0), new THREE.MeshStandardMaterial({color: 0x777777, roughness: .9})); s.position.set(rnd(-.4, .4), .08, rnd(-.4, .4)) } g.add(s) }
   g.position.copy(p).setY(0); ra.world.add(g); ra.play('piedra', .6);
   say('🪨 ¡Piedritas! Mira: baja hasta el fondo…');
   const d = p.clone().sub(pl.pos).setY(0); const L = d.length() || 1; const stand = p.clone().addScaledVector(d.divideScalar(L), -2.6); stand.y = H(.05);

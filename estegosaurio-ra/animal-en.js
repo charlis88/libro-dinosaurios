@@ -1,6 +1,8 @@
 // Estegosaurio en realidad aumentada: come plantas bajas donde el niño las pone, da coletazos con las púas de su cola a lo que pongas detrás, brama y descansa.
 import {RA, THREE, rnd, angTo} from '../ra-comun/core-en.js';
-import {armar} from '../ra-comun/armar.js?v=10';
+import {armar} from '../ra-comun/armar.js?v=11';
+import {usarProps, prop, huevo, botella} from '../ra-comun/props.js?v=2';
+usarProps(['tronco']);
 
 let steg = null, stegG = null, busy = false, plantTex = null;
 const say = t => ra.msg(t);
@@ -52,6 +54,7 @@ function plant(p) {
 }
 function makeLog() {
   const g = new THREE.Group(), bark = new THREE.MeshStandardMaterial({color: 0x6b4a2b, roughness: 1}), cut = new THREE.MeshStandardMaterial({color: 0xc9a46a, roughness: .9});
+  const real = prop('tronco', 1.8); if (real) { real.rotation.y = Math.PI / 2; g.add(real); return g }
   const c = new THREE.Mesh(new THREE.CylinderGeometry(.28, .3, 1.8, 16, 1), [bark, cut, cut]); c.rotation.x = Math.PI / 2; c.position.y = .3; c.castShadow = true; g.add(c); return g
 }
 // the boy puts something on the floor; the Stegosaurus turns its BACK to it and strikes it with the spiked tail

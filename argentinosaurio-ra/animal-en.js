@@ -1,7 +1,9 @@
 // Argentinosaurio en realidad aumentada: el gigante más largo. Se pone al lado de un autobús para comparar,
 // baja la cabeza a mirar un huevo del tamaño de un melón, come helechos del piso, da pisotones (el teléfono vibra) y llama.
 import {RA, THREE, rnd} from '../ra-comun/core-en.js';
-import {armar} from '../ra-comun/armar.js?v=10';
+import {armar} from '../ra-comun/armar.js?v=11';
+import {usarProps, prop, huevo, botella} from '../ra-comun/props.js?v=2';
+usarProps(['bus']);
 
 let ag = null, agG = null, busy = false, busTex = null, stepPh = 0, bus = null, egg = null;
 const say = t => ra.msg(t);
@@ -53,7 +55,7 @@ function makeBus() {
   side2.map = busTex.clone(); side2.map.wrapS = THREE.RepeatWrapping; side2.map.repeat.x = -1; side2.map.needsUpdate = true;
   const L = 12, H = L * 362 / 1024, Wd = 2.5;
   const m = new THREE.Mesh(new THREE.BoxGeometry(Wd, H, L), [side, side2, y, y, y, y]); m.rotation.y = Math.PI / 2; m.position.y = H / 2; m.castShadow = true;
-  const g = new THREE.Group(); g.add(m); return g;
+  const g = new THREE.Group(); { const real = prop('bus', 12); if (real) { real.scale.set(1, .82, .58); g.add(real); return g } } g.add(m); return g;
 }
 function busCompare(p) {
   take(); if (bus) ra.world.remove(bus); bus = makeBus(); bus.position.copy(p).setY(0);
@@ -65,7 +67,7 @@ function busCompare(p) {
 // ---------- an egg the size of a melon ----------
 function eggLook(p) {
   take(); if (egg) ra.world.remove(egg);
-  egg = new THREE.Mesh(new THREE.SphereGeometry(.15, 24, 16), new THREE.MeshStandardMaterial({color: 0xe9dfc6, roughness: .7})); egg.scale.set(1, 1.15, 1); egg.position.copy(p).setY(.17); egg.castShadow = true; ra.world.add(egg);
+  egg = new THREE.Group(); { const e = huevo(.15, .14); e.rotation.z = Math.PI / 2 - .1; e.position.y = .07; egg.add(e) } egg.position.copy(p).setY(0); ra.world.add(egg);
   say('🥚 An egg! It was the size of a melon. Watch it lower its head to look…');
   ag.approach(p, NOSE - 1, () => ag.act('Comer', 4, () => { free(); rest(); say('🐣 A tiny baby hatched from an egg like this… and grew into a giant!') }, [[1.2, () => ra.play('call', .3, 1.4)]]));
 }
