@@ -34,11 +34,12 @@ export function armar(ra, o = {}) {
 #armTray .p.done{opacity:.25}
 #armLife{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));border:0;border-radius:32px;padding:16px 30px;background:linear-gradient(#ffd34d,#ff9a1f);color:#3a1d00;font:900 22px Arial;box-shadow:0 0 24px rgba(255,190,60,.9),0 4px 14px rgba(0,0,0,.5);animation:armPulse 1.2s infinite}
 @keyframes armPulse{50%{transform:translateX(-50%) scale(1.07)}}
+#armSkip{position:absolute;right:10px;top:calc(78px + env(safe-area-inset-top));border:0;border-radius:22px;padding:10px 16px;background:linear-gradient(#7ee08a,#2fa84a);color:#08310f;font:900 15px Arial;box-shadow:0 3px 10px rgba(0,0,0,.5)}
 .armOff{display:none!important}`;
   document.head.appendChild(css);
   const ui = $('ui');
-  ui.insertAdjacentHTML('beforeend', `<div id="armTouch" class="armOff"></div><div id="armTop" class="armOff"><b>🦴 ${o.en ? 'Build the ' + (o.nombre ? o.nombre + ' ' : '') + 'skeleton' : 'Arma el esqueleto' + (o.nombre ? ' del ' + o.nombre : '')}</b><span id="armCount">0 / 6</span><div id="armHint">${o.en ? 'Tap a bone to put it in place' : 'Toca un hueso para ponerlo en su lugar'}</div></div><div id="armTray" class="armOff"></div><button id="armLife" class="armOff">${o.en ? '✨ Bring it back to life' : '✨ Volver a la vida'}</button>`);
-  for (const id of ['armTouch', 'armTray', 'armLife']) $(id).addEventListener('beforexrselect', e => e.preventDefault());
+  ui.insertAdjacentHTML('beforeend', `<div id="armTouch" class="armOff"></div><div id="armTop" class="armOff"><b>🦴 ${o.en ? 'Build the ' + (o.nombre ? o.nombre + ' ' : '') + 'skeleton' : 'Arma el esqueleto' + (o.nombre ? ' del ' + o.nombre : '')}</b><span id="armCount">0 / 6</span><div id="armHint">${o.en ? 'Tap a bone to put it in place' : 'Toca un hueso para ponerlo en su lugar'}</div></div><div id="armTray" class="armOff"></div><button id="armSkip" class="armOff">${o.en ? '🦖 See the dinosaur now' : '🦖 Ver el dinosaurio ya'}</button><button id="armLife" class="armOff">${o.en ? '✨ Bring it back to life' : '✨ Volver a la vida'}</button>`);
+  for (const id of ['armTouch', 'armTray', 'armLife', 'armSkip']) $(id).addEventListener('beforexrselect', e => e.preventDefault());
   const show = (id, on) => $(id).classList.toggle('armOff', !on);
   const hideRA = on => { for (const id of ['bar', 'bLang', 'bHelp', 'bSize', 'bZone']) { const e = $(id); if (e) e.style.visibility = on ? 'hidden' : '' } };
 
@@ -106,7 +107,7 @@ export function armar(ra, o = {}) {
     const tr = $('armTray'); tr.innerHTML = '';
     for (const k of names.sort(() => Math.random() - .5)) { const b = document.createElement('button'); b.className = 'p';
       b.innerHTML = `<img src="hueso-${k}.webp?v=${o.v}" onerror="this.remove()"><span>${(o.labels || {})[k] || (o.en ? NOMBRES_EN : NOMBRES)[k] || k}</span>`; b.onclick = () => putPiece(k, b); tr.appendChild(b) }
-    hideRA(true); show('armTop', true); show('armTray', true); if ((ra.renderer.xr.isPresenting || ra.eight)) show('armTouch', true);
+    hideRA(true); show('armTop', true); show('armTray', true); show('armSkip', true); if ((ra.renderer.xr.isPresenting || ra.eight)) show('armTouch', true);
     snd(400, 800, .15);
   };
   function putPiece(k, b) { const q = S.pieces[k]; if (!q || q.t >= 0) return; b.classList.add('done'); q.t = 0; q.node.visible = true;
@@ -115,8 +116,12 @@ export function armar(ra, o = {}) {
   function landed() { S.placed++; $('armCount').textContent = S.placed + ' / ' + S.total; snd(220, 110, .12, 'square', .12); setTimeout(() => snd(880, 1320, .12), 90); navigator.vibrate && navigator.vibrate(40);
     if (S.placed === S.total) { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => snd(f, f, .25), i * 140)); for (const g of S.ghosts) g.visible = false;
       $('armHint').innerHTML = (o.en ? 'You built it! 🎉<br>' : '¡Lo armaste! 🎉<br>') + ((ra.renderer.xr.isPresenting || ra.eight) ? (o.en ? '☝️ Lift it, turn it, and spread two fingers to see it up close' : '☝️ Súbelo, gíralo y ábrelo con dos dedos para verlo de cerca') : (o.en ? '👀 Turn it with your finger to see it up close' : '👀 Gíralo con el dedo para verlo de cerca'));
-      show('armTray', false); setTimeout(() => show('armLife', true), 900) } }
+      show('armTray', false); show('armSkip', false); setTimeout(() => show('armLife', true), 900) } }
   $('armLife').onclick = () => { show('armLife', false); startLife() };
+  // sin armar: el dinosaurio aparece directo en el mismo lugar
+  $('armSkip').onclick = () => { if (!S || S.phase !== 'armar') return; snd(500, 900, .15);
+    const p = S.p; ra.world.remove(S.holder); ra.hitSource = S.hit;
+    for (const id of ['armTop', 'armTray', 'armTouch', 'armLife', 'armSkip']) show(id, false); hideRA(false); S = null; realPlaceAll(p) };
 
   // ---------- gestos: 1 dedo sube/baja y gira; 2 dedos agrandan e inclinan ----------
   const tp = new Map(); let pinch = 0;

@@ -1,6 +1,6 @@
 // Triceratops in augmented reality: come helechos donde el niño los pone, embiste un tronco, muestra la gola, brama y descansa.
 import {RA, THREE, rnd} from '../ra-comun/core-en.js';
-import {armar} from '../ra-comun/armar.js?v=7';
+import {armar} from '../ra-comun/armar.js?v=8';
 
 let tri = null, triG = null, busy = false, fernTex = null, log = null;
 const say = t => ra.msg(t);
@@ -49,7 +49,7 @@ function makeFern() {
 function fern(p) {
   const f = makeFern(); f.position.copy(p); f.position.y = 0; ra.world.add(f); take();
   say('🌿 Ferns! Triceratops was a herbivore: it ate low plants.');
-  tri.approach(p, NOSE - .1, () => {
+  tri.approach(p, NOSE - .8, () => {
     tri.act('Comer', 6, () => { ra.world.remove(f); free(); rest(); say('😋 Delicious! It had a parrot-like beak to cut tough plants, and hundreds of teeth to chew them.') },
       [[1.2, () => ra.play('chew', 1)], [2.4, () => { ra.play('chew', 1); f.scale.multiplyScalar(.7) }], [3.6, () => { ra.play('chew', 1); f.scale.multiplyScalar(.6) }], [4.8, () => { f.scale.multiplyScalar(.4) }]]);
     say('🦜 Watch it lower its head and snip the leaves with its beak…');

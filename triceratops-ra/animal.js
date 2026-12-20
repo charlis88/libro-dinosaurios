@@ -1,6 +1,6 @@
 // Triceratops en realidad aumentada: come helechos donde el niño los pone, embiste un tronco, muestra la gola, brama y descansa.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=6';
+import {armar} from '../ra-comun/armar.js?v=8';
 
 let tri = null, triG = null, busy = false, fernTex = null, log = null;
 const say = t => ra.msg(t);
@@ -49,7 +49,7 @@ function makeFern() {
 function fern(p) {
   const f = makeFern(); f.position.copy(p); f.position.y = 0; ra.world.add(f); take();
   say('🌿 ¡Helechos! El Triceratops era herbívoro: comía plantas bajas.');
-  tri.approach(p, NOSE - .1, () => {
+  tri.approach(p, NOSE - .8, () => {
     tri.act('Comer', 6, () => { ra.world.remove(f); free(); rest(); say('😋 ¡Delicioso! Tenía un pico como de loro para cortar plantas duras, y cientos de dientes para masticarlas.') },
       [[1.2, () => ra.play('chew', 1)], [2.4, () => { ra.play('chew', 1); f.scale.multiplyScalar(.7) }], [3.6, () => { ra.play('chew', 1); f.scale.multiplyScalar(.6) }], [4.8, () => { f.scale.multiplyScalar(.4) }]]);
     say('🦜 Mira cómo baja la cabeza y corta las hojas con su pico…');

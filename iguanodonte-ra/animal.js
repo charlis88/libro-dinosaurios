@@ -1,7 +1,7 @@
 // Iguanodonte en realidad aumentada: se come las piñas que pones en el piso, se para en dos patas
 // para mostrar los pinchos de sus pulgares, llama, corre alrededor del niño y se echa a descansar.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=6';
+import {armar} from '../ra-comun/armar.js?v=8';
 
 let ig = null, igG = null, busy = false, coneTex = null;
 const say = t => ra.msg(t);

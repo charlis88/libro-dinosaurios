@@ -1,7 +1,7 @@
 // Espinosaurio en realidad aumentada: pesca el pez que el niño pone en el piso, atrapa en el aire el pez que le lanzas,
 // muestra su gran vela y ruge.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=6';
+import {armar} from '../ra-comun/armar.js?v=8';
 
 let sp = null, spG = null, busy = false, fishTex = null, stepPh = 0;
 const say = t => ra.msg(t);

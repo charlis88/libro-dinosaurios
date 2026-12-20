@@ -1,7 +1,7 @@
 // Plesiosaurio en realidad aumentada: un reptil marino de cuello larguísimo que nada por el aire como en el mar.
 // Estira el cuello para atrapar el pez que sueltas, baja al fondo a tragar piedritas, mira a su alrededor, sube a respirar y aletea (el teléfono vibra).
 import {RA, THREE, rnd, attach} from '../ra-comun/core-en.js';
-import {armar} from '../ra-comun/armar.js?v=7';
+import {armar} from '../ra-comun/armar.js?v=8';
 import {flyer} from '../ra-comun/vuelo.js';
 import {sea} from '../ra-comun/mar.js';
 

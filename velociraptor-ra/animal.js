@@ -1,10 +1,23 @@
 // Velociraptor en realidad aumentada: carrera a tu lado (velocidad real), caza un ratón donde el niño lo suelta, salta, patea con su garra, se sienta.
 import {RA, THREE, rnd, angTo} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=6';
+import {armar} from '../ra-comun/armar.js?v=8';
 
+// Las patas suben al dar el paso (en el clip original arrastraba los pies): se reajusta cada clip de caminar/correr
+function liftFeet(g) {
+  const SPEC = {Paso: {sw: [.6, 1], k: [-.35, .95, -.55]}, Corre: {sw: [.4, 1], k: [-.3, .7, -.35]}};
+  const qx = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), q = new THREE.Quaternion();
+  for (const clip of g.animations) { const sp = SPEC[clip.name]; if (!sp) continue; const D = clip.duration, N = 48;
+    clip.tracks = clip.tracks.map(tr => { const m = /^leg([012])([LR])\.quaternion$/.exec(tr.name); if (!m) return tr;
+      const j = +m[1], off = m[2] === 'L' ? 0 : .5, it = tr.createInterpolant(), times = new Float32Array(N + 1), vals = new Float32Array((N + 1) * 4);
+      for (let i = 0; i <= N; i++) { const t = D * i / N; times[i] = t; const v = it.evaluate(t); q.set(v[0], v[1], v[2], v[3]);
+        const u = ((i / N) + off) % 1, s = (u - sp.sw[0]) / (sp.sw[1] - sp.sw[0]); const b = s > 0 && s < 1 ? Math.sin(Math.PI * s) : 0;
+        if (b) { qx.setFromAxisAngle(X, sp.k[j] * b); q.multiply(qx) } vals.set([q.x, q.y, q.z, q.w], i * 4) }
+      return new THREE.QuaternionKeyframeTrack(tr.name, times, vals) });
+    clip.resetDuration && clip.resetDuration() }
+}
 let vel = null, velG = null, mouseG = null, busy = false, mouse = null;
 const say = t => ra.msg(t);
-const NOSE = .98, RUN = 6.3;   // beak ahead of the root (m); sprint speed of the running clip (m/s)
+const NOSE = .98, RUN = 4.7;   // beak ahead of the root (m); sprint speed of the running clip (m/s)
 
 const ra = new RA({
   emoji: '🦖', title: 'Velociraptor de tamaño real', theName: 'al Velociraptor',
@@ -27,7 +40,7 @@ const ra = new RA({
   help: '<b>Dile al Velociraptor</b> (español o inglés):<br>🐾 <b>ven</b> / come · 🧍 <b>quieto</b> / stay · 🌿 <b>libre</b> / free<br>🏁 <b>corre</b> / run · 🦘 <b>salta</b> / jump · 🪶 <b>siéntate</b> / sit<br>🐭 <b>caza</b> / hunt · 🦶 <b>garra</b> / kick · 📢 <b>grita</b> / call<br><small>Toca 🇪🇸/🇺🇸 para cambiar el idioma que escucha. Con 🐭 eliges dónde soltar el ratón: toca el botón y luego el piso.</small>',
   onPlace, onButton, onTap, command,
 });
-ra.cfg.ready = Promise.all([ra.load('velociraptor.glb').then(g => { velG = g }), ra.load('raton.glb').then(g => { mouseG = g })]);
+ra.cfg.ready = Promise.all([ra.load('velociraptor.glb').then(g => { velG = g; liftFeet(g) }), ra.load('raton.glb').then(g => { mouseG = g })]);
 
 function onPlace(p, yaw) {
   vel = ra.creature(velG, {walkSpeed: .75, run: 'Corre', runSpeed: RUN, turn: 4, accel: 3, wander: 1.5, nose: NOSE, rad: .3, once: ['Salto', 'Patada']});

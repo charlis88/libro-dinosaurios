@@ -40,7 +40,7 @@ export function occlude(root) { root.traverse(o => { if (!o.isMesh) return; cons
       sh.fragmentShader = 'uniform sampler2D uDepth;uniform mat4 uUvT;uniform vec2 uRes;uniform float uOcc;\n' + sh.fragmentShader.replace('void main() {', `void main() {
   if(uOcc>0.5){vec2 sc=gl_FragCoord.xy/uRes;sc.y=1.0-sc.y;vec2 dc=(uUvT*vec4(sc,0.0,1.0)).xy;
     float real=texture2D(uDepth,dc).r;float mine=vViewPosition.z;
-    if(real>0.1&&real<mine-0.08)discard;}`) };
+    if(real>0.1&&real<mine*0.82-0.12)discard;}`) };
     const k0 = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => k0() + 'occ'; m.needsUpdate = true } }) }
 
 const norm = t => ' ' + t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zñ ]/g, ' ').replace(/\s+/g, ' ') + ' ';
@@ -96,7 +96,7 @@ export class RA {
     this.camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.02, 300);
     this.scene.add(new THREE.HemisphereLight(0xfff6e8, 0x8a7a60, 1.6));
     const sun = this.sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(3, 6, 2); sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, {left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 30});
+    sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.04; Object.assign(sun.shadow.camera, {left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 30});
     this.scene.add(sun, sun.target);
     this.world = new THREE.Group(); this.scene.add(this.world);
     this.shadowGround = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.ShadowMaterial({opacity: .35}));
