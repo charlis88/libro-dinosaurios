@@ -1,7 +1,7 @@
 // Dilofosaurio en realidad aumentada: persigue y atrapa una libélula gigante que vuela por tu cuarto,
 // come el pez que pones en el piso, luce sus dos crestas (cambian de color), llama y corre alrededor del niño.
 import {RA, THREE, rnd, attach, detach} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=9';
+import {armar} from '../ra-comun/armar.js?v=10';
 
 let di = null, diG = null, busy = false, flyTex = null, fishTex = null, hues = [0, .55, .08, .75, .33], hueI = 0, mats = [];
 const say = t => ra.msg(t);

@@ -1,7 +1,7 @@
 // Argentinosaurio en realidad aumentada: el gigante más largo. Se pone al lado de un autobús para comparar,
 // baja la cabeza a mirar un huevo del tamaño de un melón, come helechos del piso, da pisotones (el teléfono vibra) y llama.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=9';
+import {armar} from '../ra-comun/armar.js?v=10';
 
 let ag = null, agG = null, busy = false, busTex = null, stepPh = 0, bus = null, egg = null;
 const say = t => ra.msg(t);

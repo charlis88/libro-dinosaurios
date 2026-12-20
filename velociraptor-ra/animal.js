@@ -1,6 +1,6 @@
 // Velociraptor en realidad aumentada: carrera a tu lado (velocidad real), caza un ratón donde el niño lo suelta, salta, patea con su garra, se sienta.
 import {RA, THREE, rnd, angTo} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=9';
+import {armar} from '../ra-comun/armar.js?v=10';
 
 // Las patas suben al dar el paso (en el clip original arrastraba los pies): se reajusta cada clip de caminar/correr
 function liftFeet(g) {

@@ -1,7 +1,7 @@
 // Carnotauro en realidad aumentada: un rival aparece donde tocas y los dos se embisten con los cuernos (el teléfono vibra),
 // come la carne que pones en el piso, ruge y corre rapidísimo alrededor del niño.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=9';
+import {armar} from '../ra-comun/armar.js?v=10';
 
 let pa = null, paG = null, rivG = null, riv = null, meatG = null, busy = false, stepPh = 0, rock = null;
 const say = t => ra.msg(t);

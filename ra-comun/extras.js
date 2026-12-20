@@ -101,4 +101,51 @@ export function extras(ra, o = {}) {
     const n = en ? (H ? 'The ' + H.en : 'The dinosaur') : (H ? 'El ' + H.es : 'El dinosaurio');
     ra.msg(en ? `👤 A 1.70 m person. ${n} is ${dh.toFixed(1)} m tall. The yellow ruler measures both!` : `👤 Una persona de 1,70 m. ${n} mide ${dh.toFixed(1).replace('.', ',')} m de alto. ¡La regla amarilla mide a los dos!`);
   };
+
+  // ---------- 🦘 saltar (botón y orden de voz "salta" / "jump") ----------
+  const NO_SALTO = ['velociraptor', 'pteranodon', 'mosasaurio', 'plesiosaurio'];   // saltan a su manera o no pisan el suelo
+  const CUELLO = ['braquiosaurio', 'diplodocus', 'argentinosaurio'];
+  if (!NO_SALTO.includes(key)) {
+    const bar = $('bar');
+    if (bar) { const b = document.createElement('button'); b.className = 'b'; b.id = 'btn_saltarX'; b.textContent = en ? '🦘 Jump' : '🦘 Saltar'; bar.appendChild(b);
+      b.addEventListener('beforexrselect', e => e.preventDefault()); b.onclick = () => { if (ra.placed) jump() } }
+    const cmd0 = ra.cfg.command; ra.cfg.command = c => c === 'jump' ? jump() : cmd0(c);
+  }
+  let ac = null; const AC = () => (ac = ac || new (window.AudioContext || window.webkitAudioContext)());
+  function rumble(power) { try { const A = AC(), t = A.currentTime, n = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const s = A.createBufferSource(), lp = A.createBiquadFilter(), g = A.createGain(); s.buffer = n; lp.type = 'lowpass'; lp.frequency.value = 160; g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.9 * power, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + 1.6);
+      s.connect(lp); lp.connect(g); g.connect(A.destination); s.start(t); s.stop(t + 1.7);
+      const o2 = A.createOscillator(), g2 = A.createGain(); o2.frequency.setValueAtTime(70, t); o2.frequency.exponentialRampToValueAtTime(28, t + .9); g2.gain.setValueAtTime(.001, t); g2.gain.exponentialRampToValueAtTime(.8 * power, t + .02); g2.gain.exponentialRampToValueAtTime(.001, t + 1);
+      o2.connect(g2); g2.connect(A.destination); o2.start(t); o2.stop(t + 1.05) } catch (e) {} }
+  function hop() { try { const A = AC(), t = A.currentTime, o2 = A.createOscillator(), g = A.createGain(); o2.type = 'triangle'; o2.frequency.setValueAtTime(220, t); o2.frequency.exponentialRampToValueAtTime(520, t + .18); g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o2.connect(g); g.connect(A.destination); o2.start(t); o2.stop(t + .25) } catch (e) {} }
+  let jumping = false;
+  function quake(power, dur) {   // la tierra tiembla: se sacude todo lo que está puesto, y el teléfono vibra
+    const w = ra.world, base = w.position.clone(); let t = 0; rumble(power); try { navigator.vibrate && navigator.vibrate(power > .6 ? [400, 80, 250, 60, 150] : [150, 50, 80]) } catch (e) {}
+    const tick = dt => { t += dt; const k = Math.max(0, 1 - t / dur), a = .03 * power * k * (ra.k || 1); w.position.set(base.x + (Math.random() - .5) * a, base.y + (Math.random() - .5) * a * .6, base.z + (Math.random() - .5) * a);
+      if (t >= dur) { w.position.copy(base); ra.tickers.splice(ra.tickers.indexOf(tick), 1) } };
+    ra.tickers.push(tick) }
+  function jump() {
+    const c = dino(); if (!c || jumping) return; jumping = true;
+    const H = dinoHeight(), big = H > 2.4, neck = CUELLO.includes(key), wasFree = c.free; c.free = false; c.speed = 0; if (c.hold) c.hold(c.o.idle || 'Quieta');
+    const n = en ? (H ? 'the ' + (HUEVOS[key] || {}).en : 'it') : (HUEVOS[key] ? 'el ' + HUEVOS[key].es : 'él');
+    ra.msg(neck ? (en ? `🦕 It was far too heavy to jump… but look what happens if ${n} stands up on two legs and drops! 🌋` : `🦕 En la vida real era demasiado pesado para saltar… ¡pero mira lo que pasa si se para en dos patas y cae! 🌋`)
+      : big ? (en ? `😄 In real life it was too heavy to jump… but imagine if it did! Feel the ground shake!` : `😄 En la vida real era demasiado pesado para saltar… ¡pero imagina si lo hiciera! ¡Siente cómo tiembla la tierra!`)
+      : (en ? '🦘 Jump!' : '🦘 ¡Salta!'));
+    const obj = c.obj; obj.rotation.order = 'YXZ'; const y0 = c.yOff || 0; let t = 0;
+    // distancia de la raíz a las patas de atrás (para que se apoye en ellas al pararse)
+    let zr = 0; { obj.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), v = new THREE.Vector3(), sc = obj.matrixWorld.getMaxScaleOnAxis() || 1; let n = 0;
+      obj.traverse(b => { if (!b.isBone) return; b.getWorldPosition(v); v.applyMatrix4(inv); if (v.y * sc < H * .18 && v.z < 0) { zr += -v.z; n++ } }); zr = n ? zr / n : (c.o.nose || 1) * .5 }
+    const T = neck ? 3.2 : big ? 1.5 : .9, peak = neck ? 0 : big ? Math.max(.35, H * .12) : Math.max(.25, H * .45);
+    let landed = false; if (!neck) hop();
+    const tick = dt => { t += dt; const u = t / T;
+      if (neck) {   // se para en dos patas: sube despacio, se mantiene, y cae de golpe
+        const up = u < .45 ? Math.sin(u / .45 * Math.PI / 2) : u < .62 ? 1 : u < .7 ? 1 - Math.pow((u - .62) / .08, 2) : 0, ang = up * .55;
+        obj.rotation.x = -ang; c.yOff = y0 + Math.sin(ang) * zr * (obj.scale.x || 1);
+        if (u >= .7 && !landed) { landed = true; quake(1, 1.6); ra.play && ra.play(Object.keys(ra.SND).find(k => /call|llam|bram/.test(k)) || '', .7) } }
+      else {   // agacharse, saltar y caer
+        const crouch = u < .2 ? Math.sin(u / .2 * Math.PI) * .06 * H : 0, air = u >= .2 && u < .85 ? Math.sin((u - .2) / .65 * Math.PI) * peak : 0;
+        c.yOff = y0 + air - crouch; obj.rotation.x = u >= .2 && u < .85 ? -.12 * Math.cos((u - .2) / .65 * Math.PI) : 0;
+        if (u >= .85 && !landed) { landed = true; if (big) quake(Math.min(1, .5 + H / 10), 1.1); else { try { navigator.vibrate && navigator.vibrate(40) } catch (e) {} } } }
+      if (t >= T + .3) { c.yOff = y0; obj.rotation.x = 0; ra.tickers.splice(ra.tickers.indexOf(tick), 1); jumping = false; c.free = wasFree; if (c.idle) c.idle() } };
+    ra.tickers.push(tick) }
 }

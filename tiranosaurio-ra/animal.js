@@ -1,7 +1,7 @@
 // Tiranosaurio rex en realidad aumentada: tamaño real, pisadas que retumban, viene cuando lo llamas, le lanzas piedras o una pelota,
 // le das carne o le sueltas una presa viva donde quieras, ruge con la boca cerrada, se echa a descansar.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=9';
+import {armar} from '../ra-comun/armar.js?v=10';
 
 let rex = null, rexG = null, meatG = null, preyG = null, busy = false, energy = 1, ko = false, lastBreath = 0, stepPh = 0;
 const say = t => ra.msg(t);

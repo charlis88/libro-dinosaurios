@@ -5,7 +5,7 @@
 // Necesita en la carpeta: esqueleto.glb (piezas con nombre: craneo, cuello, costillas, brazos, patas, cola) y hueso-<pieza>.webp
 import {THREE} from './core.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {extras} from './extras.js?v=1';
+import {extras} from './extras.js?v=3';
 
 const NOMBRES_EN = {craneo: 'Skull', cuello: 'Neck', costillas: 'Ribs', brazos: 'Arms', patas: 'Legs', cola: 'Tail', aletas: 'Flippers', alas: 'Wings', placas: 'Plates', cuernos: 'Horns'};
 const NOMBRES = {craneo: 'Cráneo', cuello: 'Cuello', costillas: 'Costillas', brazos: 'Brazos', patas: 'Patas', cola: 'Cola', aletas: 'Aletas', alas: 'Alas', placas: 'Placas', cuernos: 'Cuernos'};

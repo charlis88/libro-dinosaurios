@@ -1,6 +1,6 @@
 // Estegosaurio en realidad aumentada: come plantas bajas donde el niño las pone, da coletazos con las púas de su cola a lo que pongas detrás, brama y descansa.
 import {RA, THREE, rnd, angTo} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=9';
+import {armar} from '../ra-comun/armar.js?v=10';
 
 let steg = null, stegG = null, busy = false, plantTex = null;
 const say = t => ra.msg(t);
