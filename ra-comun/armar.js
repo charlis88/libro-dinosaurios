@@ -5,6 +5,7 @@
 // Necesita en la carpeta: esqueleto.glb (piezas con nombre: craneo, cuello, costillas, brazos, patas, cola) y hueso-<pieza>.webp
 import {THREE} from './core.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {extras} from './extras.js?v=1';
 
 const NOMBRES_EN = {craneo: 'Skull', cuello: 'Neck', costillas: 'Ribs', brazos: 'Arms', patas: 'Legs', cola: 'Tail', aletas: 'Flippers', alas: 'Wings', placas: 'Plates', cuernos: 'Horns'};
 const NOMBRES = {craneo: 'Cráneo', cuello: 'Cuello', costillas: 'Costillas', brazos: 'Brazos', patas: 'Patas', cola: 'Cola', aletas: 'Aletas', alas: 'Alas', placas: 'Placas', cuernos: 'Cuernos'};
@@ -17,6 +18,7 @@ float fbm(vec3 p){return .55*n3(p)+.3*n3(p*2.3)+.15*n3(p*5.1);}`;
 export function armar(ra, o = {}) {
   o = Object.assign({v: 1, skel: null, shake: 'Sacudir', call: 'Llamado', callSnd: 'call', dur: 15}, o);
   o.skel = o.skel || 'esqueleto.glb?v=' + o.v;
+  try { extras(ra, {en: o.en}) } catch (e) {}
   let skelG = null; const skelReady = new GLTFLoader().loadAsync(o.skel).then(g => { skelG = g }).catch(() => {});
   const realPlaceAll = ra.placeAll.bind(ra);
   const U = {uGrow: {value: 0}, uSkin: {value: 0}};

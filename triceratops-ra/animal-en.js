@@ -1,6 +1,6 @@
 // Triceratops in augmented reality: come helechos donde el niño los pone, embiste un tronco, muestra la gola, brama y descansa.
 import {RA, THREE, rnd} from '../ra-comun/core-en.js';
-import {armar} from '../ra-comun/armar.js?v=8';
+import {armar} from '../ra-comun/armar.js?v=9';
 
 let tri = null, triG = null, busy = false, fernTex = null, log = null;
 const say = t => ra.msg(t);

@@ -1,7 +1,7 @@
 // Braquiosaurio en realidad aumentada: estira el cuello hasta la copa del árbol que el niño pone, baja la cabeza para saludarte,
 // da pisotones que hacen temblar el teléfono y lanza su llamado grave.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=8';
+import {armar} from '../ra-comun/armar.js?v=9';
 
 let bq = null, bqG = null, busy = false, treeTex = null, stepPh = 0;
 const say = t => ra.msg(t);

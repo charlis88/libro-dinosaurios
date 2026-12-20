@@ -1,7 +1,7 @@
 // Parasaurolofus en realidad aumentada: sopla por su cresta, llama a su cría (que aparece donde el niño toca y corre hacia ella),
 // come las plantas que el niño pone y corre alrededor del niño.
 import {RA, THREE, rnd} from '../ra-comun/core-en.js';
-import {armar} from '../ra-comun/armar.js?v=8';
+import {armar} from '../ra-comun/armar.js?v=9';
 
 let pa = null, paG = null, babyG = null, baby = null, busy = false, plantTex = null, stepPh = 0;
 const say = t => ra.msg(t);

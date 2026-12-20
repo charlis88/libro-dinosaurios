@@ -1,7 +1,7 @@
 // Alosaurio en realidad aumentada: un rival aparece donde tocas y los dos se enfrentan con mordidas (el teléfono vibra),
 // come la carne que pones en el piso desgarrándola, ruge y corre alrededor del niño.
 import {RA, THREE, rnd} from '../ra-comun/core.js';
-import {armar} from '../ra-comun/armar.js?v=8';
+import {armar} from '../ra-comun/armar.js?v=9';
 
 let pa = null, paG = null, rivG = null, riv = null, meatG = null, busy = false, stepPh = 0, rock = null;
 const say = t => ra.msg(t);
