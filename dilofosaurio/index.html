@@ -188,7 +188,6 @@ const AX=.5;
 const STORY=[
   {gap:0,lines:[0,18,1]},
   {gap:1.0,lines:[2]},
-  {gap:1.0,stop:'paint',line:31},
   {gap:1.0,stop:'huesos'},
   {gap:1.0,stop:'bugs',line:30},
   {gap:1.0,stop:'nido'},
@@ -322,7 +321,7 @@ function seqCur(){if(G.anim){const a=G.anim;return[a.n,Math.min(SEQ[a.n].length-
 function seqImg(){const[n,i]=seqCur();return IM[n+i]}
 const CREST={};function crestImg(n,i,col){const d=AS.crest[n]&&AS.crest[n][i];if(!d)return null;const key=n+i+col;if(CREST[key])return CREST[key];const src=IM['cr_'+n+i];if(!src||!src.width)return null;
   const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);x.globalCompositeOperation='multiply';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(src,0,0);CREST[key]={c,x:d[0],y:d[1]};return CREST[key]}
-function drawCrest(x,y,w){if(!G.crestCol)return;const[n,i]=seqCur(),im=IM[n+i];if(!im||!im.width)return;const cr=crestImg(n,i,G.crestCol);if(!cr)return;const k=w/im.width,ft=footOf(im);ctx.drawImage(cr.c,x-AX*w+cr.x*k,y-ft*k+cr.y*k,cr.c.width*k,cr.c.height*k)}
+function drawCrest(x,y,w){return;const[n,i]=seqCur(),im=IM[n+i];if(!im||!im.width)return;const cr=crestImg(n,i,G.crestCol);if(!cr)return;const k=w/im.width,ft=footOf(im);ctx.drawImage(cr.c,x-AX*w+cr.x*k,y-ft*k+cr.y*k,cr.c.width*k,cr.c.height*k)}
 function footOf(im){return im.height>700?632*im.width/1080:AS.meta.walk.foot*im.width/720}
 function drawFrame(im,x,y,w,flip){if(!im||!im.width)return;const k=w/im.width,ft=footOf(im);ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-AX*w,-ft*k,w,im.height*k);ctx.restore()}
 function drawHero(){const im=seqImg();shadow(RX(),L.gy+2,L.rw*.22,.45*(1-G.py/(fw()*.8)));ctx.save();if(G.dizzy>0){ctx.translate(RX(),L.gy);ctx.rotate(Math.sin(G.t*9)*.04*G.dizzy);ctx.translate(-RX(),-L.gy)}drawFrame(im,RX(),L.gy-G.py,L.rw,false);drawCrest(RX(),L.gy-G.py,L.rw);ctx.restore();
@@ -380,7 +379,7 @@ $('mute').onclick=()=>{audio();muted=!muted;if(master)master.gain.value=muted?0:
 function start(){audio();newGame();G.mode='play';$('title').hidden=true;$('end').hidden=true;$('ctrl').hidden=false;$('moveWrap').hidden=false;$('bar').style.display='none';ctxHide();
   loopVol('amb',.5);loopVol('river',0);G.ev=-1;schedule(0);hint('bMove');irA()}
 // atajo: ?parte=pintar|huesos|libelulas|nido|fosil
-function irA(){const m=/[?&]parte=([a-z]+)/.exec(location.search);if(!m)return;const P={pintar:'paint',huesos:'huesos',libelulas:'bugs',nido:'nido'};
+function irA(){const m=/[?&]parte=([a-z]+)/.exec(location.search);if(!m)return;const P={huesos:'huesos',libelulas:'bugs',nido:'nido'};
   if(m[1]==='fosil'){setTimeout(()=>{if(window.Etapas)Etapas.fosil(()=>{})},300);return}
   const st=P[m[1]];const i=G.evs.findIndex(e=>e.stop===st);if(i<1)return;G.q=[];
   for(let k=0;k<i;k++){G.evs[k].at=-1;G.evs[k].stop=null}G.ev=i-1;G.evs[i].at=null;schedule(i);G.evs[i].at=G.d+.3}
