@@ -228,7 +228,13 @@ let ptr=null;
 cv.addEventListener('pointerdown',e=>{audio();const p=toLogical(e);
   if(G.mode==='quiz'){quizTap(p);return}
   if(G.mode!=='play')return;const c=cur();if(c&&c.stop==='paint')paintTap(p);if(c&&c.stop==='bugs')bugTap(p);if(c&&c.stop==='dots')dotTap(p)});
-function setupStop(e){if(e.stop==='nido'){G.walk=false;G.hold=false;$('moveWrap').hidden=true;if(window.Huevos)Huevos.start(e);else e.resume=G.t+.1;return}
+let CVD={};function cineVid(src){if(!CVD[src]){const v=document.createElement('video');v.src=src;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';CVD[src]=v}return CVD[src]}
+function cineStart(src,onEnd){const v=cineVid(src);try{v.currentTime=0}catch(_){}const p=v.play();if(p&&p.catch)p.catch(()=>{});G.cine={v,a:0,t0:G.t,onEnd,ended:false}}
+function cineStep(dt){const C=G.cine;if(!C)return;const v=C.v,dur=isFinite(v.duration)?v.duration:7;if(!C.ended)C.a=Math.min(1,C.a+dt*1.6);
+  if(!C.ended&&(v.ended||v.currentTime>=dur-.08||(v.error&&G.t-C.t0>.5)||G.t-C.t0>dur+3)){C.ended=true;C.et=G.t;try{v.pause()}catch(_){}C.onEnd&&C.onEnd()}
+  if(C.ended&&G.t-C.et>1.1)G.cine=null}
+function cineDraw(){const C=G.cine;if(!C)return;const v=C.v;if(v.readyState<2)return;const s=Math.max(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s;ctx.globalAlpha=C.a;ctx.drawImage(v,(W-w)/2,(H-h)/2,w,h);ctx.globalAlpha=1}
+function setupStop(e){if(e.stop==='nido'){G.walk=false;G.hold=false;$('moveWrap').hidden=true;const go=()=>{if(window.Huevos)Huevos.start(e);else e.resume=G.t+.1};cineVid('etapas/llega.mp4?v=1');later(()=>{cineStart('etapas/llega.mp4?v=1',go);[300,750,1200,1650,2100].forEach((ms,k)=>later(()=>sfx(k%2?'paso2':'paso1',.5,rr(1,1.1)),ms))},400);return}
   if(e.stop==='huesos'){G.walk=false;if(window.Etapas)Etapas.huesos(e);else e.resume=G.t+.1;return}
   G.walk=false;G.hold=false;$('moveWrap').hidden=true;
   if(e.stop==='paint'){G.paint={n:0,need:3,used:{},last:-1}}
@@ -297,7 +303,7 @@ function step(dt){
   const c=cur();
   if(c&&c.stop&&c.resume&&G.t>=c.resume){c.stop=null;G.walk=true;ctxHide();$('moveWrap').hidden=false;schedule(G.ev+1);hint('bMove')}
 
-  const wantRun=G.walk&&G.hold&&!G.anim;G.boost=Math.max(0,(G.boost||0)-dt*1.15);G.sprint=wantRun?clamp((G.boost-.45)/.45,0,1):Math.max(0,(G.sprint||0)-dt*3);
+  cineStep(dt);const wantRun=G.walk&&G.hold&&!G.anim;G.boost=Math.max(0,(G.boost||0)-dt*1.15);G.sprint=wantRun?clamp((G.boost-.45)/.45,0,1):Math.max(0,(G.sprint||0)-dt*3);
   const RI=AS.runInfo,RSPD=RI.speed/720*RI.fps;G.v=wantRun?WSPD+(RSPD-WSPD)*G.sprint:0;
   if(G.sprint>.4&&!G.wasSpr){sfx('fiu',.6,.8);buzz(30,30,30)}G.wasSpr=G.sprint>.4;
   {const mt=$('moveTx');if(mt){const on=G.sprint>.4;$('bMove').classList.toggle('run',on);mt.textContent=on?'¡A TODA!':'CAMINAR'}}
@@ -359,7 +365,8 @@ function render(){
   drawBg();drawHero();drawBugs();drawParts();ctx.restore();
   const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.28)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   if(G.hurt>0){ctx.fillStyle=`rgba(200,40,10,${G.hurt*.25})`;ctx.fillRect(0,0,W,H)}
-  if(G.mode==='play'){drawPaint();drawDots();drawHUD()}
+  cineDraw();
+  if(G.mode==='play'){drawPaint();drawDots();if(!G.cine)drawHUD()}
 }
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(!window.__hold)step(dt*(window.__speed||1));render();requestAnimationFrame(frame)}
