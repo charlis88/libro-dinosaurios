@@ -217,7 +217,7 @@ function hint(id,on=true){['bRoar','bCtx','bMove'].forEach(b=>{if(b===id)$(b).cl
 function ctxHide(){$('bCtx').hidden=true;$('bCtx').classList.remove('hint')}
 function ctxShow(ic,tx){$('ctxIc').textContent=ic;$('ctxTx').textContent=tx;$('bCtx').hidden=false}
 function anim(n,o={}){G.anim={n,f:o.from||0,to:o.to!=null?o.to:SEQ[n].length-1,fps:o.fps||25,onEnd:o.onEnd,ev:o.ev||[],done:{}}}
-function bellow(){if(G.mode!=='play')return;if(G.stalk&&!cur().ok){pop('🤫',W/2,H*.4);return}sfx('call',1,rr(.95,1.05));G.shake=Math.max(G.shake,.3);buzz(80,40,80)}
+function bellow(){if(G.mode!=='play')return;if(G.stalk&&!cur().ok){pop('🤫',W/2,H*.4);return}sfx('call',1,rr(.95,1.05));G.shake=Math.max(G.shake,.3);buzz(80,40,80);if(!G.anim&&!G.hunt)anim('bite',{from:0,to:AS.biteIdx,fps:16})}
 press('bRoar',bellow);press('bCtx',()=>{if(G.hunt)catchLiz()});
 {const b=$('bMove');
  b.addEventListener('pointerdown',e=>{e.preventDefault();audio();b.classList.add('down');if(G.mode!=='play')return;G.hold=true;G.boost=Math.min(1.6,(G.boost||0)+.38);b.classList.remove('hint');try{b.setPointerCapture(e.pointerId)}catch(_){}});
@@ -242,10 +242,10 @@ function setupStop(e){if(e.stop==='huesos'){G.walk=false;if(window.Etapas)Etapas
 // ---------- 1. stalk the stegosaurus: move only while it is not looking ----------
 function preyX(){return orient==='v'?W*.8:W*.86}
 function stalkStep(dt){const S=G.stalk,c=cur();if(!S)return;
-  if(!c.ok){if(G.t>S.until){if(S.st==='eat'){S.st='warn';S.until=G.t+.7;sfx('steg',.5,1.1)}else if(S.st==='warn'){S.st='look';S.until=G.t+rr(1.6,2.6)}else{S.st='eat';S.until=G.t+rr(2.2,3.8)}}
+  if(!c.ok){if(G.t>S.until){if(S.st==='eat'){S.st='warn';S.until=G.t+.7}else if(S.st==='warn'){S.st='look';S.until=G.t+rr(1.6,2.6)}else{S.st='eat';S.until=G.t+rr(2.2,3.8)}}
     const mv=G.hold;if(mv){S.prog=Math.min(1,S.prog+dt*.085);G.ph+=dt*WFPS*.6;const n=AS.walk.length,f=Math.floor(G.ph)%n;if(WI.steps.includes(f)&&f!==G.lastStep){G.lastStep=f;sfx(Math.random()<.5?'paso1':'paso2',.25,rr(1,1.1))}}
-    if(mv&&S.st==='look'&&G.t-S.last>1.2){S.last=G.t;S.caught++;S.prog=Math.max(0,S.prog-.18);sfx('steg',1,.9);G.shake=.4;buzz(120);pop('❗',preyX(),L.gy-fw()*.9);sayAgain(4);S.until=Math.max(S.until,G.t+1.4)}
-    if(S.prog>=1){c.ok=1;G.hold=false;$('moveWrap').hidden=true;$('moveTx').textContent='CAMINAR';S.st='flee';sfx('steg',1,.8);later(()=>{G.stalk=null;win(c,[5])},1600)}}
+    if(mv&&S.st==='look'&&G.t-S.last>1.2){S.last=G.t;S.caught++;S.prog=Math.max(0,S.prog-.18);if(S.caught<3)sfx('steg',.45,.95);G.shake=.4;buzz(120);pop('❗',preyX(),L.gy-fw()*.9);sayAgain(4);S.until=Math.max(S.until,G.t+1.4)}
+    if(S.prog>=1){c.ok=1;G.hold=false;$('moveWrap').hidden=true;$('moveTx').textContent='CAMINAR';S.st='flee';sfx('steg',.5,.85);later(()=>{G.stalk=null;win(c,[5])},1600)}}
   else if(S.st==='flee'){S.fx=(S.fx||0)+dt*W*.4}
   const target=preyX()-L.rw*.9-L.rx,st=-L.rw*.5;G.px=st+S.prog*(target-st)}
 function drawPrey(){const S=G.stalk;if(!S)return;const im=IM.stegStill;if(!im.width)return;const w=L.rw*.75,h=w*im.height/im.width,x=preyX()+(S.fx||0),look=S.st==='look';
@@ -272,7 +272,7 @@ function ringCenter(){const R=G.R;return{x:(R?R.x:W*.8)-L.rw*.4,y:L.gy-fw()*.5}}
 function ringR(){const g=G.ring,u=(G.t-g.t0)/g.dur;return L.rw*.12*(1+2.2*(1-u))}
 function ringTap(){const g=G.ring,c=cur();if(!g||g.busy||c.ok||G.t<g.t0||!G.R||G.R.st!=='idle')return;const r=ringR(),R0=L.rw*.12,ok=Math.abs(r-R0)<R0*.32;g.busy=true;
   if(ok){anim('bite',{from:0,to:SEQ.bite.length-1,fps:28,ev:[[AS.biteIdx,()=>{sfx('bite',1);G.shake=.8;buzz(140);const cc=ringCenter();sparks(cc.x,cc.y,16);G.R.kb=L.rw*.5;G.R.st='knock';g.hits++;star(cc.x,cc.y-80)}]],onEnd:()=>next()})}
-  else{g.miss++;pop(r>R0?'¡Pronto!':'¡Tarde!',W/2,H*.42);G.R.st='charge';G.R.f=0;G.ranim=0;sfx('roar',.8,1.1);later(()=>{G.hurt=.7;G.shake=.8;buzz(160);sfx('bite',.8,.9);G.energy=Math.max(.2,G.energy-.08);if(g.miss%2===1)sayAgain(10)},450);later(()=>{G.R.st='idle';next()},1000)}
+  else{g.miss++;pop(r>R0?'¡Pronto!':'¡Tarde!',W/2,H*.42);G.R.st='charge';G.R.f=0;G.ranim=0;if(g.miss<2)sfx('roar',.5,1.1);later(()=>{G.hurt=.7;G.shake=.8;buzz(160);sfx('bite',.8,.9);G.energy=Math.max(.2,G.energy-.08);if(g.miss%2===1)sayAgain(10)},450);later(()=>{G.R.st='idle';next()},1000)}
   function next(){later(()=>{g.busy=false;g.t0=G.t+.8;if(g.hits>=g.need){c.ok=1;G.R.st='leave';later(()=>{G.ring=null;G.R=null;win(c,[11])},1800)}},300)}}
 function ringStep(dt){const g=G.ring;if(!g||g.busy||cur().ok)return;if(G.t>g.t0+g.dur){g.t0=G.t+.5;g.miss++;pop('¡Tarde!',W/2,H*.42)}}
 function rivalStep(dt){const R=G.R;if(!R)return;R.ph+=dt;const st=standX();
@@ -318,7 +318,7 @@ function step(dt){
   if(G.stalk)stalkStep(dt);
   if(G.ring)ringStep(dt);
   if(!G.stalk){G.px+=(0-G.px)*Math.min(1,dt*1.2);G.py=0;if(G.ring)G.px=0}
-  const wantRun=G.walk&&G.hold&&!G.anim;G.boost=Math.max(0,(G.boost||0)-dt*1.15);G.sprint=wantRun?clamp((G.boost-.45)/.45,0,1):Math.max(0,(G.sprint||0)-dt*3);
+  const wantRun=G.walk&&(G.hold||G.boost>.06)&&!G.anim;G.boost=Math.max(0,(G.boost||0)-dt*1.15);G.sprint=wantRun?clamp((G.boost-.45)/.45,0,1):Math.max(0,(G.sprint||0)-dt*3);
   const RI=AS.runInfo,RSPD=RI.speed/720*RI.fps;G.v=wantRun?WSPD+(RSPD*1.2-WSPD)*G.sprint:0;
   if(G.sprint>.4&&!G.wasSpr){sfx('fiu',.6,.8);buzz(30,30,30)}G.wasSpr=G.sprint>.4;
   {const mt=$('moveTx');if(mt&&!G.stalk){const on=G.sprint>.4;$('bMove').classList.toggle('run',on);mt.textContent=on?'¡A TODA!':'CAMINAR'}}
