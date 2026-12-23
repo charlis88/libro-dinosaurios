@@ -201,7 +201,7 @@ function newGame(){
      ph:0,lastStep:-1,anim:null,hold:false,px:0,py:0,dizzy:0,run:null,puz:null,shd:null,R:null,quiz:null,evs:STORY.map(e=>({...e}))};
 }
 function cur(){return G.ev>=0?G.evs[G.ev]:null}
-function schedule(i){const n=G.evs[i];if(!n||n.at!=null)return;n.at=G.d+n.gap}
+function schedule(i){const n=G.evs[i];if(!n||n.at!=null)return;n.at=G.d+n.gap*6}
 function pop(s,x,y){G.pops.push({t:0,s,x,y})}
 function star(x,y){G.stars++;SFX.star();pop('★',x||W/2,y||H*.4)}
 function win(e,after){star();(after||e.after||[]).forEach(i=>say(i));e.resume=G.t+1.2}
@@ -216,7 +216,8 @@ function hint(id,on=true){['bRoar','bCtx','bMove'].forEach(b=>{if(b===id)$(b).cl
 function ctxHide(){$('bCtx').hidden=true;$('bCtx').classList.remove('hint')}
 function ctxShow(ic,tx){$('ctxIc').textContent=ic;$('ctxTx').textContent=tx;$('bCtx').hidden=false}
 function anim(n,o={}){G.anim={n,f:o.from||0,to:o.to!=null?o.to:SEQ[n].length-1,fps:o.fps||25,onEnd:o.onEnd,ev:o.ev||[],done:{}}}
-function bellow(){if(G.mode!=='play'||G.anim)return;const boom=()=>{sfx('call',1,rr(.95,1.05));G.shake=Math.max(G.shake,.3);buzz(80,40,80)};if(G.run||G.jump!=null){boom();return}G.hold=false;anim('roar',{fps:30,ev:[[8,boom],[52,()=>{G.shake=Math.max(G.shake,.25);buzz(60)}]]})}
+function bellow(){if(G.mode!=='play'||G.anim)return;const boom=()=>{sfx('call',1,rr(.95,1.05));G.shake=Math.max(G.shake,.3);buzz(80,40,80)};if(G.run||G.jump!=null){boom();return}G.wantRoar=1}
+function roarNow(){G.halt={f:IDLEF,v:0};anim('roar',{from:IDLEF,to:116,fps:30,ev:[[34,()=>{sfx('call',1,rr(.95,1.05));G.shake=Math.max(G.shake,.3);buzz(80,40,80)}],[62,()=>{G.shake=Math.max(G.shake,.25);buzz(60)}]]})}
 press('bRoar',bellow);press('bCtx',()=>{const c=cur();if(c&&c.stop==='run')jump()});
 {const b=$('bMove');
  b.addEventListener('pointerdown',e=>{e.preventDefault();audio();b.classList.add('down');if(G.mode!=='play')return;G.hold=true;b.classList.remove('hint');try{b.setPointerCapture(e.pointerId)}catch(_){}});
@@ -245,13 +246,23 @@ function setupStop(e){if(e.stop==='huesos'){G.walk=false;if(window.Etapas)Etapas
 }
 // ---------- 1. the race: tap to jump over logs and rocks ----------
 function jump(){const R=G.run;if(!R||cur().ok)return;if(G.jump!=null){G.jq=G.t;return}G.jump=G.t;sfx('whoosh',.6,1.3)}
-function runStep(dt){const R=G.run,c=cur();if(!R)return;const RI=AS.runInfo,k=c.ok?.45:1,sp=L.rw*RI.speed/720*RI.fps*k;G.d+=sp/L.rw*dt;G.rph=(G.rph||0)+dt*RI.fps*k;
-  {const n=AS.run.length,f=Math.floor(G.rph)%n;if(RI.steps.includes(f)&&f!==G.lastStep&&G.py<5){G.lastStep=f;sfx(Math.random()<.5?'paso1':'paso2',.9,rr(1,1.1));dust(RX()-L.rw*.02,L.gy,2);G.shake=Math.max(G.shake,.22);buzz(20)}}
+function runStep(dt){const R=G.run,c=cur();if(!R)return;const RI=AS.runInfo,sp=L.rw*RI.speed/720*RI.fps*G.sp;
   if(!c.ok&&Math.random()<dt*28)G.parts.push({x:W+20,y:rr(L.gy-L.rw*.4,L.gy+10),vx:-sp*rr(2.2,3.2),vy:0,t:0,k:'wind',r:rr(70,190)});
   if(!c.ok&&G.t>R.next&&R.obs.length<2){const log=Math.random()<.6;R.obs.push({x:W+120,k:log?'log':(Math.random()<.5&&IM.rocks&&IM.rocks.width?'rocks':'rock'),w:log?L.rw*.4:L.rw*.22,h:log?L.rw*.09:L.rw*.13,done:false});{const o=R.obs[R.obs.length-1];if(o.k==='rocks')o.w=L.rw*.32}R.next=G.t+rr(1.5,2.4)}
   for(const o of R.obs){o.x-=sp*dt;const fx=RX()+L.rw*.04,cw=o.w*.3;if(!o.done&&o.x-cw<fx&&o.x+cw>fx-L.rw*.08){if(G.py<o.h*.45){o.done='hit';R.trip++;G.hurt=.6;G.shake=.7;buzz(120);sfx('thud',1);G.energy=Math.max(.2,G.energy-.06);if(G.t-R.nag>4){R.nag=G.t;sayAgain(4)}}}
     if(!o.done&&o.x+cw<fx-L.rw*.08){o.done='ok';R.ok++;star(o.x,L.gy-L.rw*.3);if(R.ok>=R.need){c.ok=1;ctxHide();later(()=>{G.run=null;win(c,[5])},1500)}}}
   R.obs=R.obs.filter(o=>o.x>-300)}
+// correr: el suelo avanza siempre exactamente lo que empujan las patas; al soltar, frena y se queda de pie
+const IDLEF=28;
+function moveStep(dt){const RI=AS.runInfo,n=AS.run.length,V=RI.speed/720*RI.fps,go=G.mode==='title'||!!G.run||(G.walk&&G.hold&&!G.anim&&!G.wantRoar);
+  if(go){if(!G.mv){G.mv=1;G.rph=4;G.sp=.55}G.halt=null;G.rel=0;const tg=G.run&&cur().ok?.7:1;G.sp+=Math.max(-dt*1.2,Math.min(dt*1.1,tg-G.sp))}
+  if(G.mv){const f0=Math.floor(G.rph);G.d+=V*G.sp*dt;G.rph+=dt*RI.fps*G.sp;const f1=Math.floor(G.rph),f=f1%n;
+    if(G.mode==='play'&&G.py<5)for(let q=f0+1;q<=f1;q++)if(RI.steps.includes(q%n)){sfx(Math.random()<.5?'paso1':'paso2',.9,rr(1,1.1));dust(RX()-L.rw*.02,L.gy,2);G.shake=Math.max(G.shake,.2);buzz(20)}
+    if(!go){G.sp=Math.max(.6,G.sp-dt*1.5);if(f1!==f0&&[0,12,23].includes(f)&&G.py<5){G.mv=0;G.halt={f:0,v:V*G.sp}}}
+    if(G.mv&&!G.run&&Math.random()<dt*16*G.sp&&G.mode==='play')G.parts.push({x:W+20,y:rr(L.gy-L.rw*.4,L.gy+10),vx:-V*L.rw*rr(2.2,3.2),vy:0,t:0,k:'wind',r:rr(70,170)})}
+  else if(G.halt&&G.halt.f<IDLEF){const h=G.halt;h.f=Math.min(IDLEF,h.f+dt*30);G.d+=h.v*Math.pow(Math.max(0,1-h.f/12),1.5)*dt}
+  else if(G.wantRoar&&!G.anim){G.wantRoar=0;roarNow()}
+  G.v=G.mv?V*G.sp:0}
 function jumpStep(){if(G.jump!=null){const u=(G.t-G.jump)/1.05;G.py=u<1?Math.pow(Math.sin(u*Math.PI),.7)*L.rw*.3:0;if(u>=1){G.jump=null;dust(RX(),L.gy,5);if(G.jq!=null&&G.t-G.jq<.35){G.jq=null;jump()}else G.jq=null}}}
 function drawObs(){const R=G.run;if(!R)return;for(const o of R.obs){const im=o.k==='log'?IM.log:o.k==='rocks'?IM.rocks:IM.boulder;if(!im||!im.width)continue;const h=o.w*im.height/im.width;o.h=h*.85;
     ctx.save();ctx.translate(o.x,L.gy+L.rw*.01);ctx.scale(1,.16);const g=ctx.createRadialGradient(0,0,0,0,0,o.w*.62);g.addColorStop(0,'rgba(25,15,5,.75)');g.addColorStop(.6,'rgba(25,15,5,.35)');g.addColorStop(1,'rgba(25,15,5,0)');ctx.fillStyle=g;ctx.fillRect(-o.w*.7,-o.w*.7,o.w*1.4,o.w*1.4);ctx.restore();
@@ -306,7 +317,7 @@ function step(dt){
   G.shake=Math.max(0,G.shake-dt*1.8);G.hurt=Math.max(0,G.hurt-dt*1.6);G.flash=Math.max(0,G.flash-dt*1.5);G.dizzy=Math.max(0,G.dizzy-dt);
   G.pops.forEach(p=>p.t+=dt);G.pops=G.pops.filter(p=>p.t<1.4);
   G.parts=G.parts.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='spark')p.vy+=600*dt;return p.t<1.2});
-  if(G.mode==='title'){G.d+=WSPD*dt;G.ph+=dt*WFPS;return}
+  if(G.mode==='title'){moveStep(dt);return}
   voiceTick();
   if(G.mode!=='play')return;
   const e=cur(),nx=G.evs[G.ev+1];
@@ -318,14 +329,12 @@ function step(dt){
   if(G.wantEnd&&!busy()&&!G.q.length&&curLine<0){G.wantEnd=0;later(startQuiz,600)}
   const c=cur();
   if(c&&c.stop&&c.resume&&G.t>=c.resume){c.stop=null;G.walk=true;ctxHide();$('moveWrap').hidden=false;schedule(G.ev+1);hint('bMove')}
+  moveStep(dt);
   if(G.run)runStep(dt);
   jumpStep();
   if(G.puz)puzStep(dt);
   if(G.shd)shdStep();
-  G.v=G.walk&&G.hold&&!G.anim?WSPD:0;
   if(G.anim){const a=G.anim;a.f+=dt*a.fps;for(const[k,fn]of a.ev)if(!a.done[k]&&a.f>=k){a.done[k]=1;fn()}if(a.f>=a.to){G.anim=null;a.onEnd&&a.onEnd()}}
-  else if(G.v>0){G.d+=G.v*dt;G.ph+=dt*WFPS;const n=AS.walk.length,f=Math.floor(G.ph)%n;
-    if(WI.steps.includes(f)&&f!==G.lastStep){G.lastStep=f;sfx(Math.random()<.5?'paso1':'paso2',.7,rr(.9,1.05));dust(RX()+L.rw*rr(-.05,.05),L.gy,2)}}
   loopVol('amb',.5);
   $('bMove').classList.toggle('off',!G.walk);
 }
@@ -333,10 +342,10 @@ function step(dt){
 function tile(img,offset,y,h){if(!img||!img.width)return;const w=img.width*h/img.height;let x=-((offset%w)+w)%w;for(;x<W;x+=w)ctx.drawImage(img,x,y,w,h)}
 function drawBg(){const bh=L.bgH,top=L.gy-bh*L.anc;
   const sky=ctx.createLinearGradient(0,0,0,Math.max(1,top)+2);sky.addColorStop(0,'#4f8fd6');sky.addColorStop(1,'#bcd8ee');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-  {const dd=G.d-(G.lastDf==null?G.d:G.lastDf);G.lastDf=G.d;G.fx=(G.fx||G.d*L.rw*.15)+dd*L.rw*(G.run?.3:.15)}tile(IM.far,G.fx,top,bh);{const dd=G.d-(G.lastD==null?G.d:G.lastD);G.lastD=G.d;G.gx=(G.gx||G.d*L.rw*.5)+dd*L.rw}tile(IM.near,G.gx,top+bh*.55,bh*.45);
+  {const dd=G.d-(G.lastDf==null?G.d:G.lastDf);G.lastDf=G.d;G.fx=(G.fx||G.d*L.rw*.15)+dd*L.rw*.3}tile(IM.far,G.fx,top,bh);{const dd=G.d-(G.lastD==null?G.d:G.lastD);G.lastD=G.d;G.gx=(G.gx||G.d*L.rw*.5)+dd*L.rw}tile(IM.near,G.gx,top+bh*.55,bh*.45);
   if(top+bh<H){const g=ctx.createLinearGradient(0,top+bh-2,0,H);g.addColorStop(0,'#6f8a3a');g.addColorStop(1,'#3b4f1c');ctx.fillStyle=g;ctx.fillRect(0,top+bh-2,W,H-top-bh+2)}}
 function shadow(x,y,rx,a=.4){ctx.save();ctx.translate(x,y);ctx.scale(1,.08);const g=ctx.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,`rgba(30,25,5,${a})`);g.addColorStop(1,'rgba(30,25,5,0)');ctx.fillStyle=g;ctx.fillRect(-rx,-rx,rx*2,rx*2);ctx.restore()}
-function seqImg(){if(G.anim){const a=G.anim;return IM[a.n+Math.min(SEQ[a.n].length-1,Math.floor(a.f))]}if(G.run)return IM['run'+(Math.floor(G.rph||0)%AS.run.length)];return IM['walk'+(Math.floor(G.ph)%AS.walk.length)]}
+function seqImg(){if(G.anim){const a=G.anim;return IM[a.n+Math.min(SEQ[a.n].length-1,Math.floor(a.f))]}if(G.mv)return IM['run'+(Math.floor(G.rph||0)%AS.run.length)];return IM['roar'+Math.floor(G.halt?G.halt.f:IDLEF)]}
 function drawFrame(im,x,y,w,flip){if(!im||!im.width)return;const h=w*im.height/im.width;ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-AX*w,-AS.meta.walk.foot*(im.width/720)/im.height*h,w,h);ctx.restore()}
 function drawHero(){const im=seqImg();shadow(RX(),L.gy+2,L.rw*.22,.45*(1-G.py/(fw()*.8)));ctx.save();if(G.dizzy>0){ctx.translate(RX(),L.gy);ctx.rotate(Math.sin(G.t*9)*.04*G.dizzy);ctx.translate(-RX(),-L.gy)}drawFrame(im,RX(),L.gy-G.py,L.rw,false);ctx.restore();
   if(G.dizzy>0){const h=fpt(AS.headRest[0]-.05,AS.headRest[1]-.08);ctx.font='34px sans-serif';ctx.textAlign='center';for(let i=0;i<3;i++){const a=G.t*4+i*2.1;ctx.fillText('⭐',h.x+Math.cos(a)*60,h.y+Math.sin(a)*18)}}}
