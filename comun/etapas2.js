@@ -26,7 +26,7 @@
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   }
   function show(on) {
-    make(); cv.style.display = on ? 'block' : 'none';
+    make(); cv.style.opacity = 1; cv.style.display = on ? 'block' : 'none';
     ['ctrl', 'moveWrap'].forEach(id => { const el = document.getElementById(id); if (el) { if (on) { el.dataset.etHid = el.hidden ? '1' : ''; el.hidden = true; } else if (el.dataset.etHid !== '1') el.hidden = false; } });
     if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
@@ -149,16 +149,19 @@
       bG = BAC.createGain(); bG.gain.value = 0; src.connect(hp).connect(bF).connect(bG).connect(BAC.destination); src.start(); } catch (_) {} }
   function brushSound(speed) { if (!BAC || !bG) return; const m = (() => { try { return host().muted(); } catch (_) { return false; } })();
     const t = BAC.currentTime, g = m ? 0 : Math.pow(clamp(speed / 1600, 0, 1), .8) * .32; bG.gain.setTargetAtTime(g, t, .07); bF.frequency.setTargetAtTime(1500 + clamp(speed, 0, 1500) * .9, t, .1); }
-  E.fosil = function (done) {
-    const c = cfg().fosil, h = host();
+  // propio: {img, titulo, buscar:{x,y,r}, voz} = otro fósil dentro del juego donde hay que encontrar algo (sin adivinar el nombre)
+  E.fosil = function (done, propio) {
+    const c = propio || cfg().fosil, h = host();
     if (!c) { done(); return; }
     make(); img(c.img); const G = h.G; G.mode = 'etapa'; show(true); brushAudio(); if (BAC && BAC.state === 'suspended') BAC.resume();
     const SW = 960, SH = 540, sand = rockTexture(SW, SH), x = sand.getContext('2d');
     const mini = document.createElement('canvas'); mini.width = 96; mini.height = 54;
-    S = { k: 'fosil', done, sand, sx: x, SW, SH, mini, mx: mini.getContext('2d', { willReadFrequently: true }), clean: 0, opts: null, pick: null, bad: null, parts: [], dust: [], frame: rockTexture(480, 270), spd: 0, ang: 0 };
+    S = { k: 'fosil', cfg: c, born: performance.now(), done, sand, sx: x, SW, SH, mini, mx: mini.getContext('2d', { willReadFrequently: true }), clean: 0, opts: null, pick: null, bad: null, parts: [], dust: [], frame: rockTexture(480, 270), spd: 0, ang: 0 };
     say(c.voz.intro);
   };
   function fosLay() { const { W, H, v } = dims(); let w, h; if (v) { w = W * .98; h = w * 9 / 16; } else { h = H * .68; w = Math.min(W * .95, h * 2.2); } return { x: (W - w) / 2, y: v ? H * .22 : H * .145, w, h }; }
+  // punto de la foto (0..1) -> pantalla, con el mismo recorte que usa drawFosil
+  function fosPt(u, w) { const b = fosLay(), im = img(S.cfg.img), iw = im.naturalWidth || 16, ih = im.naturalHeight || 9, A = b.w / b.h; let sw = iw, sh = iw / A; if (sh > ih) { sh = ih; sw = ih * A; } const ox = (iw - sw) / 2, oy = (ih - sh) * .45; return { x: b.x + (u * iw - ox) / sw * b.w, y: b.y + (w * ih - oy) / sh * b.h, w: iw / sw * b.w }; }
   function optLay() {
     const { W, H, v } = dims(), b = fosLay();
     if (v) { const bw = W * .8, bh = 110, gap = 24; return S.opts.map((o, i) => ({ ...o, x: W / 2 - bw / 2, y: b.y + b.h + 50 + i * (bh + gap), w: bw, h: bh })); }
@@ -179,7 +182,7 @@
     if (Math.random() < .55) S.dust.push({ x: p.x + rr(-18, 18), y: p.y + rr(-10, 10), vx: ux * rr(40, 120) + rr(-30, 30), vy: uy * rr(20, 60) - rr(30, 80), t: 0, life: rr(1.1, 1.8), r: rr(14, 30) });
     for (let k = 0; k < 2; k++) if (Math.random() < .7) S.parts.push({ x: p.x + rr(-14, 14), y: p.y + rr(-8, 8), vx: ux * rr(60, 220) + rr(-60, 60), vy: rr(-220, -60), t: 0, r: rr(1.2, 3.2), c: Math.random() < .5 ? '#c9a46a' : '#a7834e' });
     if (!S.chk || now - S.chk > 250) { S.chk = now; S.mx.clearRect(0, 0, 96, 54); S.mx.drawImage(S.sand, 0, 0, 96, 54); const d = S.mx.getImageData(0, 0, 96, 54).data; let c = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 70) c++; S.clean = c / (96 * 54);
-      if (!S.opts && S.clean > .78) { const cf = cfg().fosil; S.opts = [cf.nombre, ...cf.otros].map((n, i) => ({ n, ok: i === 0 })).sort(() => Math.random() - .5); brushSound(0);
+      if (!S.opts && S.clean > .78) { const cf = S.cfg; S.opts = cf.buscar ? [] : [cf.nombre, ...cf.otros].map((n, i) => ({ n, ok: i === 0 })).sort(() => Math.random() - .5); brushSound(0);
         // lo que queda de arena se sopla y se va
         S.blow = now; sfx(520, 900, .25, 'triangle', .08); say(cf.voz.pregunta); } }
   }
@@ -200,7 +203,11 @@
     ctx.restore();
   }
   function fosTap(p) {
-    if (!S.opts || S.pick) return; const c = cfg().fosil;
+    if (!S.opts || S.pick) return; const c = S.cfg;
+    if (c.buscar) { if (performance.now() - S.blow < 900) return; const q = fosPt(c.buscar.x, c.buscar.y), R = c.buscar.r * q.w, b = fosLay();
+      if (Math.hypot(p.x - q.x, p.y - q.y) < R * 1.15) { S.pick = 'si'; S.okT = performance.now(); sfx(660, 1320, .3, 'triangle', .08); buzz(40, 40, 80); try { host().G.stars++; } catch (_) {} const d = say(c.voz.correcto); after(d + .8, () => { if (S) S.out = performance.now(); }); after(d + 1.6, () => { const f = S && S.done; S = null; cap = null; show(false); f && f(); }); }
+      else if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) { S.fails = (S.fails || 0) + 1; S.missP = p; S.missT = performance.now(); sfx(300, 180, .2, 'triangle', .07); if (S.fails % 2 === 1) say(c.voz.no); }
+      return; }
     for (const o of optLay()) if (p.x > o.x && p.x < o.x + o.w && p.y > o.y && p.y < o.y + o.h) {
       if (o.ok) { S.pick = o.n; S.okT = performance.now(); sfx(660, 1320, .3, 'triangle', .08); buzz(40, 40, 80); say(c.voz.correcto); playVideo(); }
       else { S.bad = o.n; S.badT = performance.now(); sfx(300, 180, .25, 'square', .07); buzz(80); say(c.voz.no); }
@@ -208,7 +215,7 @@
     }
   }
   function playVideo() {
-    const c = cfg().fosil, v = document.createElement('video');
+    const c = S.cfg, v = document.createElement('video');
     v.src = c.video; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.preload = 'auto';
     v.muted = !!host().muted(); v.style.cssText = 'position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0';
     document.getElementById('stage').appendChild(v); video = v; S.vt = performance.now();
@@ -217,7 +224,7 @@
     after(1.2, () => { const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(end); }); });
   }
   function drawFosil() {
-    const { W, H, v } = dims(), c = cfg().fosil;
+    const { W, H, v } = dims(), c = S.cfg;
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#6b4c2a'); g.addColorStop(1, '#2e2012'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     if (video && S.vt && performance.now() - S.vt > 1200) {
       ctx.fillStyle = '#0d0904'; ctx.fillRect(0, 0, W, H);
@@ -230,7 +237,10 @@
     // roca alrededor
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.roundRect(b.x - 30, b.y - 26, b.w + 60, b.h + 56, 34); ctx.fill();
     ctx.beginPath(); ctx.roundRect(b.x - 24, b.y - 24, b.w + 48, b.h + 48, 30); ctx.clip(); ctx.filter = 'brightness(.62) contrast(1.1)'; ctx.drawImage(S.frame, b.x - 24, b.y - 24, b.w + 48, b.h + 48); ctx.restore();
-    if (im && im.naturalWidth) { ctx.save(); ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 14); ctx.clip(); { const iw = im.naturalWidth, ih = im.naturalHeight, A = b.w / b.h; let sw = iw, sh = iw / A; if (sh > ih) { sh = ih; sw = ih * A; } ctx.drawImage(im, (iw - sw) / 2, (ih - sh) * .45, sw, sh, b.x, b.y, b.w, b.h); }
+    if (im && im.naturalWidth) { ctx.save(); ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 14); ctx.clip(); if (c.buscar && S.pick) { const q = fosPt(c.buscar.x, c.buscar.y), u = clamp((now - S.okT) / 1500, 0, 1), z = 1 + 1.5 * u * u * (3 - 2 * u); ctx.translate(q.x + (b.x + b.w / 2 - q.x) * (z - 1) / 1.5, q.y + (b.y + b.h / 2 - q.y) * (z - 1) / 1.5); ctx.scale(z, z); ctx.translate(-q.x, -q.y); } { const iw = im.naturalWidth, ih = im.naturalHeight, A = b.w / b.h; let sw = iw, sh = iw / A; if (sh > ih) { sh = ih; sw = ih * A; } ctx.drawImage(im, (iw - sw) / 2, (ih - sh) * .45, sw, sh, b.x, b.y, b.w, b.h); }
+      if (c.buscar && S.opts) { const q = fosPt(c.buscar.x, c.buscar.y), R = c.buscar.r * q.w, a = S.pick ? clamp((now - S.okT) / 400, 0, 1) : (S.fails || 0) >= 2 || now - S.blow > 14000 ? .35 + .3 * Math.sin(now / 220) : 0;
+        if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = S.pick ? 4 : 6; ctx.shadowColor = '#ffb52e'; ctx.shadowBlur = 24; ctx.beginPath(); ctx.ellipse(q.x, q.y, R * 1.05, R * .75, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+        if (S.missT && now - S.missT < 600 && !S.pick) { ctx.save(); ctx.globalAlpha = 1 - (now - S.missT) / 600; ctx.strokeStyle = '#fff6e0'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(S.missP.x, S.missP.y, 20 + (now - S.missT) / 12, 0, 7); ctx.stroke(); ctx.restore(); } }
       const ig = ctx.createLinearGradient(0, b.y, 0, b.y + 30); ig.addColorStop(0, 'rgba(0,0,0,.45)'); ig.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = ig; ctx.fillRect(b.x, b.y, b.w, 30); ctx.restore(); }
     // la arena tiene espesor: proyecta sombra sobre el fósil
     let sa = 1; if (S.pick) sa = Math.max(0, 1 - (now - S.okT) / 500); else if (S.blow) sa = Math.max(0, 1 - (now - S.blow) / 900);
@@ -251,7 +261,7 @@
       const target = act ? clamp((S.vx || 0) / 900, -1, 1) * .5 : Math.cos(now / 450) * .35; S.ang += (target - S.ang) * .25;
       drawBrush(bx, by, S.ang, v ? 1.25 : 1); }
     if (S.opts) {
-      if (!S.pick) { ctx.font = `800 ${v ? 34 : 30}px "Baloo 2", Arial`; ctx.textAlign = 'center'; ctx.lineWidth = 7; ctx.strokeStyle = '#1d1a16'; ctx.fillStyle = '#ffe28a'; const t = '¿De qué dinosaurio es?', y = b.y - 22; ctx.strokeText(t, W / 2, y); ctx.fillText(t, W / 2, y); }
+      if (!S.pick && !(c.buscar && !v && cap && performance.now() / 1000 < cap.until)) { ctx.font = `800 ${v ? 34 : 30}px "Baloo 2", Arial`; ctx.textAlign = 'center'; ctx.lineWidth = 7; ctx.strokeStyle = '#1d1a16'; ctx.fillStyle = '#ffe28a'; const t = c.titulo || '¿De qué dinosaurio es?', y = b.y - 22; ctx.strokeText(t, W / 2, y); ctx.fillText(t, W / 2, y); }
       for (const o of optLay()) { const bad = S.bad === o.n && now - S.badT < 500, dx = bad ? Math.sin((now - S.badT) / 20) * 8 : 0, ok = S.pick === o.n;
         ctx.fillStyle = ok ? '#6fd13a' : S.bad === o.n ? '#bdb5a6' : '#fffaf0'; ctx.strokeStyle = '#1d1a16'; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(o.x + dx, o.y, o.w, o.h, o.h / 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#1d1a16'; ctx.font = `800 ${v ? 44 : 34}px "Baloo 2", Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.n, o.x + o.w / 2 + dx, o.y + o.h / 2 + 2); ctx.textBaseline = 'alphabetic'; }
@@ -283,7 +293,7 @@
   function frame(t) {
     raf = 0; if (!S) { cv && (cv.style.display = 'none'); return; }
     fitCanvas(); const { W } = dims(), k = cv.width / W; ctx.setTransform(k, 0, 0, k, 0, 0);
-    if (S.k === 'huesos') { stepHuesos(); if (S) drawHuesos(); } else if (S.k === 'fosil') drawFosil();
+    if (S.k === 'huesos') { stepHuesos(); if (S) drawHuesos(); } else if (S.k === 'fosil') { drawFosil(); if (S && S.cfg.buscar) { const n = performance.now(), a = Math.max(1 - (n - S.born) / 700, S.out ? (n - S.out) / 700 : 0); cv.style.opacity = clamp(1 - a, 0, 1); } }
     if (cap && performance.now() / 1000 < cap.until && S) drawCap();
     raf = requestAnimationFrame(frame);
   }

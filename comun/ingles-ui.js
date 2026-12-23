@@ -449,5 +449,14 @@ window.__EN_UI={
 "Guatemala": "Guatemala",
 "Cuba": "Cuba",
 "Jamaica": "Jamaica",
-"Puerto Rico": "Puerto Rico"
+"Puerto Rico": "Puerto Rico",
+"Corre a toda velocidad, caza una lagartija y descubre un fósil con sorpresa.": "Run at full speed, catch a lizard and discover a fossil with a surprise.",
+"Pasea por una isla junto a la laguna, hace 150 millones de años. Corre a toda velocidad, caza una lagartija y descubre un fósil con sorpresa.": "Explore an island by the lagoon, 150 million years ago. Run at full speed, catch a lizard and discover a fossil with a surprise.",
+"Toca ATRAPAR en el momento justo.": "Tap CATCH at just the right moment.",
+"Límpialo y busca la lagartija.": "Clean it and find the lizard.",
+"¿Dónde está la lagartija?": "Where is the lizard?",
+"Nada en un mar del Jurásico, hace 180 millones de años. Nada a toda velocidad, busca el pez diferente y atrapa un amonite.": "Swim in a Jurassic sea, 180 million years ago. Swim at full speed, find the different fish and catch an ammonite.",
+"Rápido": "Fast",
+"Toca NADAR varias veces seguidas.": "Tap SWIM several times in a row.",
+"¡RÁPIDO!": "FAST!"
 };
