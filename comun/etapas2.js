@@ -105,10 +105,10 @@
       if (!q.ok) { ctx.save(); ctx.shadowColor = 'rgba(255,210,120,.7)'; ctx.shadowBlur = S.drag && S.drag.q === q ? 30 : 14; }
       if (q.im) { if (q.im.naturalWidth) ctx.drawImage(q.im, q.x, q.y, q.w, q.h); } else ctx.drawImage(sk, q.sx, 0, q.sw, ih, q.x, q.y, q.w, q.h); if (!q.ok) ctx.restore();
     }
-    ctx.font = `800 ${v ? 44 : 40}px "Baloo 2", Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#ffd98a';
-    ctx.fillText(`Huesos: ${S.done} / ${S.pieces.length}`, W / 2, v ? H * .17 : H * .115);
+    ctx.font = `800 ${v ? 44 : 40}px "Baloo 2", Arial`; ctx.textAlign = v ? 'center' : 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#ffd98a';
+    ctx.fillText(`Huesos: ${S.done} / ${S.pieces.length}`, v ? W / 2 : W * .035, v ? H * .17 : H * .115); ctx.textAlign = 'center';
     // clock
-    const cx = v ? W * .84 : W * .9, cy = v ? H * .17 : H * .13, R = v ? 58 : 52, left = S.tEnd ? Math.max(0, S.tEnd - performance.now() / 1000) : S.limit, u = left / S.limit, warn = left <= 3 && !S.win;
+    const cx = v ? W * .84 : W * .9, cy = v ? H * .17 : H * .26, R = v ? 58 : 52, left = S.tEnd ? Math.max(0, S.tEnd - performance.now() / 1000) : S.limit, u = left / S.limit, warn = left <= 3 && !S.win;
     const pul = warn ? 1 + .08 * Math.sin(performance.now() / 55) : 1;
     ctx.save(); ctx.translate(cx, cy); ctx.scale(pul, pul); ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#1d1a16'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill(); ctx.stroke();
     ctx.fillStyle = warn ? '#e0402a' : '#5cb531'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R - 8, -Math.PI / 2, -Math.PI / 2 + u * Math.PI * 2); ctx.closePath(); ctx.fill();
