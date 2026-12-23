@@ -6,7 +6,7 @@
   'use strict';
   if (!/[?&]lang=en\b/.test(location.search)) return;
   document.documentElement.lang = 'en';
-  document.write('<script src="../comun/ingles-ui.js?v=2"><\/script><script src="en.js?v=4"><\/script>');
+  document.write('<script src="../comun/ingles-ui.js?v=3"><\/script><script src="en.js?v=5"><\/script>');
   const falta = window.__sinIngles = {};
   const REG = [
     [/^Libro para colorear · Dinosaurio (\d+)$/, (_, n) => 'Coloring book · Dinosaur ' + n],

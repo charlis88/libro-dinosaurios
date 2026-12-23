@@ -413,5 +413,9 @@ window.__EN_UI={
 "Gigantosaurio": "Giganotosaurus",
 "Plesiosaurio": "Plesiosaurus",
 "Ayuda a nacer a tus crías y dales de comer.": "Help your babies hatch and feed them.",
-"Vuela sobre un mar con acantilados, hace 85 millones de años. Sube con el viento, pesca peces rozando el agua, aguanta una tormenta y cuida a tus crías.": "Fly over a sea with cliffs, 85 million years ago. Ride the wind, skim the water to catch fish, get through a storm, and care for your babies."
+"Vuela sobre un mar con acantilados, hace 85 millones de años. Sube con el viento, pesca peces rozando el agua, aguanta una tormenta y cuida a tus crías.": "Fly over a sea with cliffs, 85 million years ago. Ride the wind, skim the water to catch fish, get through a storm, and care for your babies.",
+"Pasea por un bosque junto al río, hace 125 millones de años. Junta piñas, corre en dos patas y defiéndete de un depredador con tu pincho.": "Walk through a forest by the river, 125 million years ago. Gather pinecones, run on two legs, and defend yourself from a predator with your spike.",
+"Gíralo con el dedo hasta que encaje.": "Turn it with your finger until it fits.",
+"Toca muy rápido el botón PINCHO.": "Tap the SPIKE button really fast.",
+"PINCHO": "SPIKE"
 };
