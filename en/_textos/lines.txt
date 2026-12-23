@@ -338,3 +338,108 @@
 54|It switched lanes! Tap the arrow to follow it.
 55|Almost there! Tap CATCH now!
 56|Oops, it got away! Run again!
+# pteranodon
+0|Hi! I'm Pteranodon. I'm not a dinosaur. I'm a flying reptile, a cousin of the dinosaurs!
+1|Hold down FLY. My wings were about twenty-three feet across, wider than a big car is long!
+2|I hardly ever flapped. I glided over the sea, riding the wind.
+3|Look at those swirls of warm air. Drag your finger up or down to fly through the wind rings.
+4|Higher! Lower! Follow the rings.
+5|You did it! The warm air lifted me up without making me tired.
+6|I'm hungry. Keep your finger pressed down to dip my beak in the water and catch fish.
+7|Watch out! A Mosasaurus! Let go quickly to pull my beak out of the water.
+8|Yum! I had no teeth. I swallowed fish whole, like a pelican.
+9|A storm is coming! The wind is pushing me. Tap the opposite side to keep my wings level.
+10|I'm tipping over! Quick, the other side!
+11|Well done! My crest helped me steer in the air, like the rudder of a boat.
+12|Did you know my bones were hollow and light? That's how I could fly.
+13|Guess: was Pteranodon a dinosaur? Tap the answer.
+14|Almost! Look closely: I flew with wings made of skin.
+15|Great job! I wasn't a dinosaur. I was a pterosaur, a flying reptile.
+16|Now color my page, and don't forget my giant wings and my crest!
+17|Thanks for flying with me! You're a great explorer.
+18|Did you know my name, Pteranodon, means wing without teeth? That's because my beak doesn't have a single tooth!
+25|Correct! It's a Mosasaurus. Its name means lizard of the Meuse River. Watch it come back to life!
+26|We made it to my nest! My eggs are about to hatch. Tap each egg right when it glows to help my babies.
+27|All my babies hatched! Thank you for helping me!
+28|Some of them hatched! The rest will hatch very soon.
+29|Did you know that baby pterosaurs learned to fly very soon after they hatched?
+30|Tap TURBO to flap hard and fly super fast!
+# iguanodonte
+0|Hi! I'm Iguanodon. Look at the spikes on my thumbs!
+1|Hold down WALK. I lived in forests by the rivers, about 125 million years ago.
+2|I ate plants, and I could walk on two legs or on four.
+3|Let's gather pinecones! Tap the screen to drop each pinecone, and build a really tall tower.
+4|Oops, it fell! Drop it when it's right on top.
+5|What a tall tower! Now I have food for the whole day.
+6|A long time ago, people found my spike and thought it was a horn on my nose. Turn the bone with your finger to put it on my thumb!
+7|Turn it a little more.
+8|Perfect! The spike goes on the thumb, not on the nose.
+9|Look at these two Iguanodons. Find the three differences and tap them.
+10|There's no difference there. Look carefully!
+11|You found them all! You have the eyes of an explorer.
+12|Did you know I was one of the first dinosaurs ever discovered in the whole world?
+13|Guess: what did I use my thumb spike for? Tap the answer.
+14|Almost! Think again.
+15|Yes! Maybe I used it to defend myself, or to open fruits and seeds.
+16|Now color my page, and don't forget the spikes on my thumbs!
+18|Did you know my name, Iguanodon, means iguana tooth? That's because my teeth look like an iguana's!
+25|Correct! It's an Argentinosaurus. Its name means lizard from Argentina. Watch it come back to life!
+# argentinosaurio
+0|Hi! I'm Argentinosaurus. One of the biggest animals that ever walked on Earth!
+1|Hold down WALK. I lived in what is now Argentina, about 95 million years ago.
+2|Every step I took made the ground shake. Boom, boom!
+3|How long am I? Tap the screen to line up buses, from my head to my tail.
+4|Not there yet! Keep adding buses.
+5|I'm as long as three buses in a row! About one hundred feet.
+6|How much did I weigh? Move the bar to put elephants on the scale, until it's balanced.
+7|It isn't balanced yet. Try another number!
+8|I weighed as much as ten elephants put together!
+9|My bones are hidden in the ground. Rub with your finger to clean the fossil.
+10|Keep rubbing, it's almost there!
+11|You found my vertebra! A single bone from my back was taller than you.
+12|Did you know my eggs were the size of a melon? And my babies grew and grew!
+13|Guess: what did such a big animal eat? Tap the answer.
+14|Almost! Think again.
+15|Yes! I ate plants. Lots and lots of plants every day!
+16|Now color my page, and don't forget my super long neck!
+18|Did you know my name, Argentinosaurus, means lizard from Argentina? That's because my bones were found there!
+25|Correct! It's a Compsognathus. Its name means elegant jaw. Watch it come back to life!
+# compsognathus
+0|Hi! I'm Compsognathus. I'm tiny, about the size of a chicken!
+1|Hold down WALK. I lived on islands by the lagoons, about 150 million years ago.
+2|I was very fast and light. I ran on two legs!
+3|Let's play hide-and-seek! Watch which bush I hide in, and then tap it.
+4|I'm not there! Try again.
+5|You found me! You have very good eyesight.
+6|Lizards! They're popping out of their holes. Tap them quickly before they hide.
+7|It hid! Be faster.
+8|What a good hunter! I ate small lizards.
+9|Now put them in order, from smallest to biggest. Tap them in order.
+10|Not that one yet! Look for the smallest one left.
+11|Great job! I was small for a dinosaur.
+12|Did you know they found a fossil of me with a lizard in my belly? It was my last meal!
+13|Guess: what size was I? Tap the answer.
+14|Almost! Think again.
+15|Yes! I was the size of a chicken, but with a very long tail!
+16|Now color my page, and don't forget my long tail!
+18|Did you know my name, Compsognathus, means elegant jaw? Look how slim my mouth is!
+25|Correct! It's a Giganotosaurus. Its name means giant southern lizard. Watch it come back to life!
+# plesiosaurio
+0|Hi! I'm Plesiosaurus. I lived in the sea, and I wasn't a dinosaur. I was a marine reptile!
+1|Hold down SWIM. Look at my super long neck and my four flippers.
+2|I swam by moving my flippers, as if I were flying underwater.
+3|A race! Tap one side of the screen, and then the other: left, right, to move my flippers.
+4|Not like that! Tap one side, and then the other.
+5|We made it! My four flippers were very strong.
+6|Look at this group of fish. One is different from the others. Find it and tap it!
+7|That one is the same as the others. Look for the different one!
+8|What good eyesight! I ate small fish.
+9|An ammonite! Keep your finger on it while it swims, so my neck can reach it.
+10|It got away! Follow the ammonite with your finger.
+11|I caught it! My long neck helped me hunt without making a sound.
+12|Did you know I swallowed little stones to sink better in the water?
+13|Guess: how many flippers did I have? Tap the number.
+14|Almost! Think again.
+15|Yes! I had four big flippers, like paddles!
+16|Now color my page, and don't forget my long neck!
+18|Did you know my name, Plesiosaurus, means near lizard? That's because I look a little bit like a lizard!
