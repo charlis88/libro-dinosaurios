@@ -64,9 +64,21 @@
 
   // ---------- inicio ----------
   const Huevos = {};
+  // las fotos se cargan desde el principio y el nido solo aparece cuando ya están listas (nunca huevos de repuesto)
+  const fotos = () => { const c = cfg(); return [c.fondo, c.fondoVacio, c.cria, c.huevo].filter(Boolean).map(img); };
+  Huevos.precargar = () => { fotos().forEach(i => { try { i.decode && i.decode().catch(() => {}); } catch (_) {} }); };
+  if (document.readyState === 'complete') setTimeout(Huevos.precargar, 0); else addEventListener('load', Huevos.precargar);
   Huevos.start = function (ev) {
+    const h = host(); if (!h) return; h.G.mode = 'etapa';
+    const t0 = performance.now(), listo = () => fotos().every(i => i.complete && i.naturalWidth);
+    const ver = () => { const c = cfg(), f = c.fondo && img(c.fondo), t = performance.now() - t0;
+      if (!listo() && (t < 6000 || (f && !f.naturalWidth && t < 20000))) return setTimeout(ver, 60);
+      const go = () => empezar(ev); if (f && f.decode) f.decode().then(go, go); else go(); };
+    ver();
+  };
+  function empezar(ev) {
     const c = cfg(), h = host(); if (!h) return;
-    h.G.mode = 'etapa'; make();
+    make();
     const n = c.n || 6;
     S = { ev, t: 0, eggs: [], tipo: c.tipo || 'romper', n, golpes: c.golpes || 4, lim: c.segundos || 15, tEnd: null, over: false, born: 0, parts: [], pops: [],
       cria: c.cria ? img(c.cria) : null, glow: 0, glowT: 0, glowEvery: .95 };
@@ -74,7 +86,7 @@
     show(true);
     const d = c.sinIntro ? 1.1 : say(c.voz && c.voz.go);
     setTimeout(() => { if (S) { S.tEnd = performance.now() / 1000 + S.lim; S.tick = -1; S.pops.push({ x: dims().W / 2, y: dims().H * .45, t: 0, txt: '¡YA!' }); tone(660, 990, .15, 'triangle', .1); } }, Math.min(d, 7) * 1000);
-  };
+  }
   let lastBorn = 0;
   function finish() { const ev = S && S.ev; lastBorn = S ? S.born : lastBorn; S = null; cap = null; show(false); const h = host(); h.G.mode = 'play'; if (ev) ev.resume = h.G.t + .4; }
   function photo() { const c = cfg(); return c.fondo ? img(c.fondo) : null; }
@@ -150,6 +162,7 @@
   // ---------- dibujo ----------
   function draw() {
     const { W, H, v } = dims(), L = lay();
+    if (cfg().fondo && !cover()) { ctx.clearRect(0, 0, W, H); return; }
     // fondo cálido de atardecer con la escena del juego difuminada encima
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f6b06a'); g.addColorStop(.45, '#e48a4e'); g.addColorStop(.46, '#9a6a44'); g.addColorStop(1, '#5a3a24');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
