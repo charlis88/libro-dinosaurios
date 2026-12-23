@@ -65,7 +65,7 @@
   // ---------- inicio ----------
   const Huevos = {};
   // las fotos se cargan desde el principio y el nido solo aparece cuando ya están listas (nunca huevos de repuesto)
-  const fotos = () => { const c = cfg(); return [c.fondo, c.fondoVacio, c.cria, c.huevo].filter(Boolean).map(img); };
+  const fotos = () => { const c = cfg(); return [c.fondo, c.fondoVacio, c.cria, c.huevo, ...(c.cortes || []).map(k => k[0])].filter(Boolean).map(img); };
   Huevos.precargar = () => { fotos().forEach(i => { try { i.decode && i.decode().catch(() => {}); } catch (_) {} }); };
   if (document.readyState === 'complete') setTimeout(Huevos.precargar, 0); else addEventListener('load', Huevos.precargar);
   Huevos.start = function (ev) {
@@ -173,7 +173,7 @@
     // nido
     if (!L.photo) drawNest(L);
     // huevos
-    if (L.photo) [...S.eggs].sort((a, b) => L.pos[a.i].cy - L.pos[b.i].cy).forEach(e => drawPhotoEgg(e, L.pos[e.i], L)); else S.eggs.forEach((e, i) => drawEgg(e, L.pos[i], L.er, i));
+    if (L.photo && cfg().cortes) drawCortes(L, cvr); else if (L.photo) [...S.eggs].sort((a, b) => L.pos[a.i].cy - L.pos[b.i].cy).forEach(e => drawPhotoEgg(e, L.pos[e.i], L)); else S.eggs.forEach((e, i) => drawEgg(e, L.pos[i], L.er, i));
     // cáscaras
     S.parts.forEach(p => { if (!p.spark) return; const a = clamp(1 - p.t / p.life, 0, 1); ctx.fillStyle = `rgba(255,${190 + Math.round(60 * a)},90,${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + a * .6), 0, 7); ctx.fill(); });
     S.parts.forEach(p => { if (p.spark) return; const a = clamp((p.life - p.t) / .8, 0, 1); ctx.globalAlpha = a; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
@@ -236,6 +236,32 @@
     if (st > .5) { ctx.moveTo(-r * .05, -r * 1.0); ctx.lineTo(r * .08, -r * .7); ctx.lineTo(-r * .06, -r * .45); }
     if (st > .74) { ctx.moveTo(r * .2, -r * 1.1); ctx.lineTo(r * .35, -r * .85); }
     ctx.stroke(); }
+  // cada huevo recortado aparte: el nido vacío de fondo, y huevos, cáscaras y crías de atrás hacia adelante
+  function drawCortes(L, cvr) {
+    const c = cfg(), vac = img(c.fondoVacio), CI = img(c.cria), any = S.eggs.some(e => e.born || e.wob > 0 || e.hits > 0);
+    if (any) { S.vacA = Math.min(1, (S.vacA || 0) + .12); ctx.globalAlpha = S.vacA; ctx.drawImage(vac, cvr.x, cvr.y, cvr.w, cvr.h); ctx.globalAlpha = 1; }
+    if (!S.zz) S.zz = S.eggs.map(() => { let y = 0; return Array.from({ length: 23 }, (_, j) => { y = y * .35 + rr(-1, 1) * .8; return [j / 22 + (j && j < 22 ? rr(-.014, .014) : 0), y]; }); });
+    [...S.eggs].sort((a, b) => L.pos[a.i].cy - L.pos[b.i].cy).forEach(e => {
+      const k = c.cortes[e.i], im = img(k[0]), q = L.pos[e.i], x = cvr.x + k[1] * cvr.w, y = cvr.y + k[2] * cvr.h, w = k[3] * cvr.w, h = k[4] * cvr.h, cx = x + w / 2, by = y + h;
+      const glow = S.tipo === 'brillo' && S.glow === e.i && !e.born && S.tEnd && !S.over;
+      if (!e.born) {
+        if (any || glow) { ctx.save(); ctx.translate(cx, by); if (e.wob > 0) ctx.rotate(Math.sin(S.t * 55) * .09 * e.wob / .35); ctx.translate(-cx, -by); ctx.drawImage(im, x, y, w, h);
+          if (glow) { const g = .5 + .5 * Math.sin(S.t * 12); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .16 + .28 * g; ctx.drawImage(im, x, y, w, h); ctx.globalAlpha = 1; const gg = ctx.createRadialGradient(cx, y + h / 2, h * .3, cx, y + h / 2, w * .95); gg.addColorStop(0, `rgba(255,205,110,${.35 + .25 * g})`); gg.addColorStop(1, 'rgba(255,170,60,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(cx, y + h / 2, w * .95, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+          if (e.hits > 0) { ctx.lineJoin = 'round'; const z = S.zz[e.i], n = Math.round(6 + 10 * e.hits / (S.tipo === 'brillo' ? 2 : S.golpes)); for (const [col, lw, dy] of [['rgba(255,248,230,.5)', .012, .008], ['rgba(48,32,20,.85)', .009, 0]]) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, w * lw); ctx.beginPath(); for (let j = 0; j < n; j++) { const X = x + w * (.14 + .72 * z[j][0]), Y = y + h * (.42 + .07 * z[j][1] + dy); j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.stroke(); } }
+          ctx.restore(); }
+        return; }
+      const rim = z => [x + w * z[0], y + h * (.52 + .055 * z[1])], Z = S.zz[e.i];
+      // interior del cascarón (pared de atrás, en sombra)
+      ctx.save(); ctx.beginPath(); ctx.ellipse(cx, y + h * .54, w * .47, h * .13, 0, 0, 7); ctx.fillStyle = 'rgba(70,48,32,.9)'; ctx.fill(); ctx.restore();
+      const u = clamp(e.bt / 1, 0, 1), kk = 1 - Math.pow(1 - u, 3), cw = q.rx * (c.criaTam || 1.9) * (.55 + .45 * kk), ch = cw * CI.naturalHeight / CI.naturalWidth;
+      const baby = () => { ctx.save(); ctx.translate(cx - w * .02, y + h * .93 + (1 - kk) * ch * .55); ctx.rotate(e.bt < 1 ? Math.sin(e.bt * 20) * .06 * (1 - u) : Math.sin(e.bt * 2.4 + e.seed) * .025); ctx.drawImage(CI, -cw * .5, -ch * .97, cw, ch); ctx.restore(); };
+      baby();
+      // mitad de abajo de la cáscara real, por delante de la cría
+      ctx.save(); ctx.beginPath(); ctx.moveTo(x - 4, by + 4); Z.forEach(z => ctx.lineTo(...rim(z))); ctx.lineTo(x + w + 4, by + 4); ctx.closePath(); ctx.clip(); ctx.drawImage(im, x, y, w, h);
+      const sh = ctx.createLinearGradient(0, y + h * .45, 0, y + h * .72); sh.addColorStop(0, 'rgba(60,40,22,.32)'); sh.addColorStop(1, 'rgba(60,40,22,0)'); ctx.fillStyle = sh; ctx.globalCompositeOperation = 'source-atop'; ctx.beginPath(); ctx.ellipse(cx, y + h / 2, w * .49, h * .49, 0, 0, 7); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.ellipse(cx, y + h / 2, w * .495, h * .495, 0, 0, 7); ctx.clip(); ctx.beginPath(); Z.forEach((z, j) => j ? ctx.lineTo(...rim(z)) : ctx.moveTo(...rim(z))); ctx.strokeStyle = 'rgba(248,238,216,.9)'; ctx.lineWidth = Math.max(1.4, w * .013); ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+    });
+  }
   function drawPhotoEgg(e, q, L) {
     const f = photo(), CI = cfg().cria ? img(cfg().cria) : null, fw = f.naturalWidth, fh = f.naturalHeight;
     const glow = S.tipo === 'brillo' && S.glow === e.i && !e.born && S.tEnd && !S.over;
@@ -259,15 +285,15 @@
       const u = clamp(e.bt / 1.1, 0, 1), k = 1 - Math.pow(1 - u, 3), w = q.rx * 2.9, h = w * CI.naturalHeight / CI.naturalWidth;
       const hop = e.bt > 1.1 ? Math.abs(Math.sin((e.bt - 1.1) * 4)) * q.ry * .12 * Math.max(0, 1 - (e.bt - 1.1) / 3) : 0, wig = e.bt < 1.2 ? Math.sin(e.bt * 24) * .08 * (1 - u) : Math.sin(e.bt * 3) * .03;
       const vac = cfg().fondoVacio ? img(cfg().fondoVacio) : null, cvr2 = cover();
-      if (S.tipo === 'frotar' && vac && vac.naturalWidth && cvr2) {   // donde estaba el huevo queda el nido vacío
+      if (vac && vac.naturalWidth && cvr2) {   // donde estaba el huevo queda el nido vacío
         ctx.save(); ctx.beginPath(); ctx.ellipse(q.cx, q.cy, q.rx * 1.1, q.ry * 1.12, 0, 0, 7); ctx.clip(); ctx.drawImage(vac, cvr2.x, cvr2.y, cvr2.w, cvr2.h); ctx.restore();
       } else { ctx.save(); ctx.filter = 'blur(6px)'; ctx.fillStyle = 'rgba(105,70,40,.85)'; ctx.beginPath(); ctx.ellipse(q.cx, q.cy + q.ry * .2, q.rx * .95, q.ry * .9, 0, 0, 7); ctx.fill(); ctx.restore(); }
       // la cría sube desde dentro del huevo
-      if (!(S.tipo === 'frotar' && vac && vac.naturalWidth)) {
+      if (!(vac && vac.naturalWidth)) {
       ctx.save(); ctx.beginPath(); ctx.rect(q.cx - w, q.cy - h * 2, w * 2, h * 2 + q.ry * 1.05); ctx.clip();
       ctx.translate(q.cx, q.cy + q.ry * 1.05); ctx.rotate(wig); ctx.drawImage(CI, -w * .5, -h + (1 - k) * h * .75 - hop, w, h); ctx.restore(); }
       // la mitad de abajo de la cáscara de la foto tapa a la cría mientras sale
-      if (S.tipo === 'frotar' && vac && vac.naturalWidth) {   // la mitad de abajo del cascarón queda, con el borde quebrado
+      if (vac && vac.naturalWidth) {   // la mitad de abajo del cascarón queda, con el borde quebrado
         const rimY = q.cy + q.ry * .12, zz = []; for (let j = 0; j <= 14; j++) { const r1 = Math.sin(e.seed * 7.3 + j * 12.9) * .5 + .5; zz.push([q.cx - q.rx * 1.05 + j * q.rx * 2.1 / 14, rimY + (j % 2 ? -q.ry * (.05 + .16 * r1) : q.ry * (.02 + .06 * r1))]); }
         ctx.save(); ctx.beginPath(); ctx.moveTo(q.cx - q.rx * 1.2, q.cy + q.ry * 1.3); ctx.lineTo(q.cx + q.rx * 1.2, q.cy + q.ry * 1.3); zz.slice().reverse().forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath(); ctx.clip();
         ctx.beginPath(); ctx.ellipse(q.cx, q.cy, q.rx * 1.01, q.ry * 1.02, 0, 0, 7); ctx.clip();
@@ -275,7 +301,7 @@
         const sh = ctx.createLinearGradient(0, rimY - q.ry * .2, 0, rimY + q.ry * .35); sh.addColorStop(0, 'rgba(60,40,20,.55)'); sh.addColorStop(1, 'rgba(60,40,20,0)'); ctx.fillStyle = sh; ctx.fillRect(q.cx - q.rx * 1.2, rimY - q.ry * .3, q.rx * 2.4, q.ry * .7); ctx.restore();
         ctx.save(); ctx.beginPath(); zz.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.strokeStyle = 'rgba(243,232,208,.85)'; ctx.lineWidth = Math.max(1.5, q.rx * .02); ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
         if (CI && CI.naturalWidth) {   // la cría salta fuera del cascarón y se queda delante
-          const u = clamp(e.bt / .9, 0, 1), k = 1 - Math.pow(1 - u, 3), w = q.rx * 2.4 * (.45 + .55 * k), h = w * CI.naturalHeight / CI.naturalWidth;
+          const u = clamp(e.bt / .9, 0, 1), k = 1 - Math.pow(1 - u, 3), w = q.rx * (cfg().criaTam || 2.4) * (.45 + .55 * k), h = w * CI.naturalHeight / CI.naturalWidth;
           const footY = rimY + (q.ry * 1.05 - q.ry * .1) * k - Math.sin(u * Math.PI) * q.ry * .9, hop = e.bt > .9 ? Math.abs(Math.sin((e.bt - .9) * 5)) * q.ry * .1 * Math.max(0, 1 - (e.bt - .9) / 3) : 0;
           ctx.save(); ctx.translate(q.cx + q.rx * .1 * k, footY - hop); ctx.rotate(e.bt < 1 ? Math.sin(e.bt * 20) * .06 * (1 - u) : Math.sin(e.bt * 3) * .02);
           ctx.fillStyle = 'rgba(30,20,10,.3)'; ctx.beginPath(); ctx.ellipse(0, 2 + hop, w * .3, h * .08, 0, 0, 7); ctx.fill();
@@ -301,7 +327,7 @@
     if (cap && performance.now() / 1000 < cap.until) {
       ctx.font = `700 ${v ? 28 : 24}px Nunito, Arial`; const words = cap.t.split(' '), lines = [], mw = W * .8; let cur = '';
       for (const w of words) { const n = cur ? cur + ' ' + w : w; if (ctx.measureText(n).width > mw && cur) { lines.push(cur); cur = w; } else cur = n; } if (cur) lines.push(cur);
-      const lh = v ? 34 : 30, y0 = H * .07;
+      const lh = v ? 34 : 30, y0 = H * (v ? .115 : .07);
       lines.forEach((l, i) => { const y = y0 + i * lh; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(20,10,5,.85)'; ctx.strokeText(l, W / 2, y); ctx.fillStyle = '#fff'; ctx.fillText(l, W / 2, y); });
     }
     ctx.textBaseline = 'alphabetic';

@@ -411,5 +411,7 @@ window.__EN_UI={
 "Iguanodonte": "Iguanodon",
 "Argentinosaurio": "Argentinosaurus",
 "Gigantosaurio": "Giganotosaurus",
-"Plesiosaurio": "Plesiosaurus"
+"Plesiosaurio": "Plesiosaurus",
+"Ayuda a nacer a tus crías y dales de comer.": "Help your babies hatch and feed them.",
+"Vuela sobre un mar con acantilados, hace 85 millones de años. Sube con el viento, pesca peces rozando el agua, aguanta una tormenta y cuida a tus crías.": "Fly over a sea with cliffs, 85 million years ago. Ride the wind, skim the water to catch fish, get through a storm, and care for your babies."
 };
