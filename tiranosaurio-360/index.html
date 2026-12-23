@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>T-Rex por todos lados</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0904;overflow:hidden;font-family:system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}canvas:active{cursor:grabbing}
+#t{position:absolute;left:50%;bottom:max(5%,env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff7e6;color:#2a1c05;font-weight:700;font-size:18px;padding:12px 20px;border-radius:99px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
+</style></head><body><canvas id="c" aria-label="T-Rex: arrastra para girarlo"></canvas><div id="t">Cargando…</div>
+<script>
+const N=120,c=document.getElementById('c'),x=c.getContext('2d'),t=document.getElementById('t'),I=[];
+let a=12,v=0,down=false,lx=0,lt=0,usado=false,z=1,W,H,listo=0,ult=-1;
+const P=new Map();let pd=0;
+function talla(){const d=Math.min(2,devicePixelRatio||1);W=c.width=innerWidth*d;H=c.height=innerHeight*d;ult=-1}
+addEventListener('resize',talla);talla();
+// Acostado llena la pantalla; en vertical la foto se funde con el cielo arriba y la tierra abajo
+function pinta(){const k=((Math.round(a)%N)+N)%N,m=I[k];if(!m||!m.ok)return;const q=k+z*1000;if(q===ult)return;ult=q;
+  const iw=m.naturalWidth,ih=m.naturalHeight,cub=Math.max(W/iw,H/ih),ent=Math.min(W/iw,H/ih);
+  if(H>W*1.05){const s=ent*1.15*z,w=iw*s,h=ih*s,y=(H-h)*.47,f=h*.16;
+    x.fillStyle='#3d78c2';x.fillRect(0,0,W,H/2);x.fillStyle='#4f3a2b';x.fillRect(0,H/2,W,H/2);
+    x.drawImage(m,(W-w)/2,y,w,h);
+    if(y>0){let g=x.createLinearGradient(0,y-1,0,y+f);g.addColorStop(0,'rgba(61,120,194,1)');g.addColorStop(1,'rgba(61,120,194,0)');x.fillStyle=g;x.fillRect(0,y-1,W,f+1);
+      g=x.createLinearGradient(0,y+h+1,0,y+h-f);g.addColorStop(0,'rgba(79,58,43,1)');g.addColorStop(1,'rgba(79,58,43,0)');x.fillStyle=g;x.fillRect(0,y+h-f,W,f+1)}}
+  else{const s=cub*z,w=iw*s,h=ih*s;x.drawImage(m,(W-w)/2,(H-h)*.4,w,h)}}
+let last=0;function bucle(n){const d=Math.min(50,n-last);last=n;
+  if(listo>=N){if(!down){if(!usado)a+=d*.012;else{a+=v*d;v*=Math.pow(.996,d);if(Math.abs(v)<.0004)v=0}}pinta()}
+  requestAnimationFrame(bucle)}
+requestAnimationFrame(bucle);
+const dist=()=>{const [p,q]=[...P.values()];return Math.hypot(p[0]-q[0],p[1]-q[1])};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==2)pd=dist()/z;down=true;v=0;lx=e.clientX;lt=e.timeStamp;if(listo>=N){usado=true;t.style.opacity=0}};
+c.onpointermove=e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==2){z=Math.max(1,Math.min(2.5,dist()/pd));return}
+  const dx=e.clientX-lx,g=-dx*N/Math.max(420,innerWidth)*.8;a+=g;const dt=Math.max(1,e.timeStamp-lt);v=.7*v+.3*g/dt;lx=e.clientX;lt=e.timeStamp};
+c.onpointerup=c.onpointercancel=e=>{P.delete(e.pointerId);down=P.size>0;if(P.size==1)lx=[...P.values()][0][0];if(e.timeStamp-lt>90)v=0};
+addEventListener('wheel',e=>{z=Math.max(1,Math.min(2.5,z-e.deltaY*.001))});
+addEventListener('keydown',e=>{if(e.key=='ArrowLeft'){a--;usado=true}if(e.key=='ArrowRight'){a++;usado=true}});
+for(let i=0;i<N;i++){const m=new Image;const fin=()=>{listo++;t.textContent=listo<N?`Cargando… ${Math.round(listo/N*100)} %`:'👆 Pasa el dedo para darle la vuelta'};
+  m.onload=()=>{(m.decode?m.decode():Promise.resolve()).catch(()=>{}).then(()=>{m.ok=1;fin()})};m.onerror=fin;m.src=`f/${String(i).padStart(3,'0')}.jpg?v=1`;I.push(m)}
+</script></body></html>
