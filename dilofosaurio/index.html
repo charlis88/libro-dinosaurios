@@ -297,7 +297,7 @@ function step(dt){
   voiceTick();
   if(G.mode!=='play')return;
   const e=cur(),nx=G.evs[G.ev+1];
-  if((!e||e.resume||!e.stop)&&nx&&nx.at!=null&&G.d>=nx.at){
+  if((!e||e.resume||!e.stop)&&nx&&nx.at!=null&&G.d>=nx.at&&(!(nx.stop||nx.end)||(curLine<0&&!G.q.length&&!busy())||G.d>nx.at+16)){
     G.ev++;const n=G.evs[G.ev];(n.lines||[]).forEach(i=>say(i));
     if(n.stop){G.q=G.q.filter(x=>![2,12].includes(x));if(n.line!=null)say(n.line,true);setupStop(n)}
     else if(n.end){G.walk=false;G.hold=false;G.wantEnd=1}
