@@ -1,0 +1,340 @@
+# triceratops
+0|Hi! I'm a Triceratops. I live in this valley, sixty-six million years ago. Come along with me!
+1|Hold down WALK to make me walk. Tap it really fast, and I'll trot!
+2|I'm thirty feet long, and I weigh as much as two elephants put together.
+3|Look at my three horns: two long ones over my eyes, and a short one on my nose. Triceratops means three-horned face!
+4|I'm so hungry! Those ferns look delicious. Tap EAT.
+5|Yum! I'm a herbivore: I only eat plants. I snip them with my beak, just like a parrot's.
+6|I have hundreds of teeth inside my mouth. When one wears out, a new one grows in behind it.
+7|Look who's coming! It's my baby. We're going to walk together.
+8|When we're babies, our horns are tiny. They grow and change shape as we get bigger.
+9|A fallen log is blocking our path. Tap PUSH to move it with my horns.
+10|Done! My head is one of the biggest of any land animal ever. It's almost eight feet long!
+11|A Dakotaraptor! It has feathers and sharp claws. Tap FRILL to scare it away.
+12|It ran away! My frill is like a big shield. I use it to show off, and so other Triceratops can recognize me.
+13|Watch out! A Tyrannosaurus rex wants to catch my baby! I'll stand in front to protect it.
+14|When the bar turns green, tap CHARGE!
+15|It's gone! Scientists have found Triceratops bones with T. rex bites that healed. We survived their attacks!
+16|Almost! Wait until the bar turns green.
+17|Look, a pool of water! I'm going to have a drink with my baby.
+18|We live at the very end of the age of dinosaurs. We were some of the last ones ever.
+19|Nobody knows what color my skin was. You can color me any way you like in your book!
+20|Thanks for coming with me! Now build my skull: drag each piece into place.
+21|Perfect! That's how my skull looks in museums. You're a Triceratops expert!
+22|Let's go again! You can do it!
+23|My baby is safe! Thank you for helping me.
+24|Oh no! My baby is stuck in the mud. Tap HELP so I can pull it out with my head.
+25|I got it out! It's covered in mud. What a mess!
+26|Watch out! Pectinodons are coming from every side. Tap the arrow on the side they're coming from, and I'll toss them with my horns!
+27|I sent them flying! Now they're dizzy. My horns were about three feet long.
+28|It's going to bite! Tap FRILL to block it.
+29|Did you know my name, Triceratops, means three-horned face? Count them!
+30|Quick, a speed game! Put my bones in place in ten seconds. Go!
+31|Time's up! That's okay, you'll do better next time. Let's keep going!
+32|Great job! You put my bones together in time! This is how you see me in museums.
+33|Now find out which dinosaur you'll color next! Swipe your finger to brush away the sand, just like paleontologists do.
+34|It's a fossil! Whose do you think it is?
+35|Hmm, that's not it. Look closely and try again!
+36|Correct! It's a Velociraptor. Its name means swift thief. Watch it come back to life!
+# velociraptor
+0|Hi! I'm Velociraptor. I live in the Gobi Desert, in Mongolia, seventy-five million years ago.
+1|Hold down RUN to move me, and tap JUMP to leap over the rocks.
+2|In the movies they make me look huge, but I was really about the size of a turkey.
+3|And I had feathers, just like birds. Today's birds are my relatives!
+4|Nice jump! My long, stiff tail helped me keep my balance.
+5|Look, a lizard. Move closer only when it isn't looking at you. When you're close enough, tap CATCH!
+6|It saw me and hid! Let's try again.
+7|Got it! On each foot I have a curved claw, like a hook, to hold on to my prey.
+8|I smell food... It's a pterosaur! Tap EAT fast, before somebody comes.
+9|Scientists found a pterosaur bone inside a Velociraptor. We also ate whatever we found!
+10|Uh-oh! A bigger Velociraptor is coming. Tap ESCAPE, quick!
+11|It's nighttime. Scientists think I went hunting in the dark, with my big eyes.
+12|A Protoceratops! Its beak is really hard. If it attacks high, duck. If it charges low, jump!
+13|When it gets tired, tap CLAW to attack.
+14|It got tired and left! I was small, but I was very fast and clever.
+15|Oh no, a sandstorm! The dune is falling down. Run to the cave!
+16|We made it! We're safe in the cave.
+17|A long time ago, a sand dune buried a Velociraptor and a Protoceratops while they were fighting. Swipe your finger to brush away the sand.
+18|You found it! It's called the Fighting Dinosaurs. It's one of the most famous fossils in the world!
+19|Now color my page with browns and creams, like my feathers.
+20|Let's go again!
+21|Ouch, it hit me!
+22|Faster!
+23|Thanks for coming with me! You're a great explorer.
+24|Did you know my name, Velociraptor, means swift thief? That's because I'm super fast!
+31|Correct! It's a Stegosaurus. Its name means roofed lizard. Watch it come back to life!
+# estegosaurio
+0|Hi! I'm Stegosaurus. I lived 150 million years ago, in forests full of ferns and rivers.
+1|Hold down WALK to move forward. I'm slow, but I'm very strong!
+2|The plates on my back weren't for fighting. They were for showing off, and maybe for warming up in the sun.
+3|I'm hungry. My head is small and close to the ground, so tap only the low plants that I can reach.
+4|That one is too high! I can't lift my head that much.
+5|Yummy! My brain was tiny, about the size of a lime, but I ate a whole lot!
+6|We have to cross the river. Hold WALK when the water is calm, and let go when a strong wave comes.
+7|Whoa! The current is pushing me. Wait until it calms down.
+8|I made it across! The water came up to my belly.
+9|An Allosaurus! It's attacking from behind. When it gets close to my tail, tap TAIL SWING!
+10|Take that! Scientists found an Allosaurus bone with a hole made by a Stegosaurus spike.
+11|Too soon! Wait until it gets closer.
+12|Ouch, it bit me! Defend yourself with the tail!
+13|It's gone! The four spikes on my tail were almost as long as your arm.
+14|Did you know that T. rex lived closer to our time than to mine? I'm much, much older!
+15|Now put them in order: drag each one into place, from the oldest to the newest.
+16|Perfect! I lived 150 million years ago, T. rex lived 66 million years ago... and you live today!
+17|Now color my page: green and brown, with red edges on the plates.
+20|A fallen log is blocking the path! When my tail is close to it, tap TAIL SWING to break it.
+21|Crack! It's splitting. Hit it again!
+22|I broke it in two! My spiky tail was very strong.
+23|Now get to know me up close. Tap the glowing dots to see each part of my body.
+24|My eyes were on the sides of my head, so I could spot hunters coming.
+25|My plates were made of bone, covered with skin. Some were bigger than your head!
+26|These are my four spikes. I used them to defend myself from Allosaurus.
+27|My legs were thick and strong, like an elephant's.
+28|Now you know me really well! Next, build my skeleton: drag each bone into place.
+29|That bone doesn't go there. Try another spot!
+30|You built my skeleton! This is how scientists found me.
+32|Look closely at the bones. Which dinosaur do you think it is? Tap your answer.
+33|Hmm, that's not it. Look at that long neck!
+34|Correct! It's a Brachiosaurus. Its name means arm lizard. Watch it come back to life!
+35|Did you know my name, Stegosaurus, means roofed lizard? That's because the plates on my back look like roof tiles!
+# braquiosaurio
+0|Hi! I'm Brachiosaurus. I lived 150 million years ago, in valleys with volcanoes and forests of super tall trees.
+1|Hold down WALK. Every step I take makes the ground shake!
+2|My neck was almost thirty feet long. I could reach leaves that nobody else could.
+3|I'm hungry. The tastiest leaves are at the top of the tree. Drag your finger up to stretch my neck.
+4|A little higher! Keep stretching!
+5|Yummy! I ate more than four hundred pounds of leaves every day. Imagine that!
+6|To pump blood all the way up to my head, I needed an enormous heart. Tap the heart every time it lights up.
+7|Too fast! Wait until it glows.
+8|Perfect! My heart weighed almost as much as a motorcycle, and it beat slowly: boom... boom...
+9|The volcano is waking up! Hot rocks are falling. Tap them before they reach my baby.
+10|Ouch! That one landed close. Watch out for my baby!
+11|You protected it! Baby Brachiosaurus grew super fast, to become big and strong.
+12|We're far from the volcano now. Did you know I was taller than a four-story building?
+13|Now guess: what is as tall as me? Tap it.
+14|No, look! That's much shorter than me.
+15|Yes! I was about 43 feet tall, like a four-story building.
+16|Now color my page: grayish green, with a really long neck!
+19|Did you know my name, Brachiosaurus, means arm lizard? That's because my front legs are super long!
+26|Correct! It's a Spinosaurus. Its name means spine lizard. Watch it come back to life!
+# espinosaurio
+0|Hi! I'm Spinosaurus. I lived 95 million years ago, in the big rivers of Africa.
+1|Hold down WALK. See the sail on my back? It was almost six feet tall!
+2|I spent a lot of time in the water, like a giant crocodile.
+3|Into the river! To swim, move my tail: tap LEFT and RIGHT, over and over.
+4|Not like that! You have to take turns: left, right, left...
+5|Look at me swim! My tail was wide and flat, like a paddle.
+6|I'm hungry. When a fish swims right under my snout, tap to catch it!
+7|Too soon! Wait until it's right under my mouth.
+8|Yum! My teeth were straight and pointy, perfect for holding slippery fish.
+9|Another Spinosaurus wants my river! Hold down SAIL to show it off, and let go when it glows green.
+10|Oops, not enough! Try again.
+11|Too much! Let go when it's green.
+12|It's gone! My sail was like a flag. It said: this river is mine!
+13|Did you know I was even longer than T. rex?
+14|Guess: who was longer? Tap the longest dinosaur.
+15|Nope! T. rex was about 40 feet long. I was longer!
+16|Yes! I was about 50 feet long. The longest meat-eating dinosaur we know of!
+17|Now color my page, and don't forget my big sail!
+19|Did you know my name, Spinosaurus, means spine lizard? Look at the spines on my sail!
+26|Correct! It's an Ankylosaurus. Its name means stiff lizard. Watch it come back to life!
+# anquilosaurio
+0|Hi! I'm Ankylosaurus. I lived 68 million years ago, at the same time as T. rex!
+1|Hold down WALK. A storm is coming... but I've got armor!
+2|My body was covered with bony plates, like a tank. Even my eyelids had armor!
+3|I'm hungry. The tastiest roots are under the ground. Rub the marked spot with your finger to dig.
+4|Keep rubbing! You've almost got it.
+5|Yummy! I used my beak to snip low plants and roots.
+6|A T. rex! Watch where it comes from. If it's in front of me, tap ARMOR. If it's behind me, tap CLUB!
+7|Not that one! Look which side it's coming from.
+8|Boom! My tail club was solid bone. It could break a T. rex's bone!
+9|Nice! I ducked down, and my armor protected me.
+10|Ha ha ha! I knocked out its tooth! The T. rex ran away crying. Nobody messes with my club!
+11|The storm is over. Do you know what my only weak spot was?
+12|Tap the part of my body that did NOT have armor.
+13|That part had armor. Look for another one!
+14|Yes! My belly had no plates. That's why I crouched close to the ground to protect it.
+15|Now color my page, and don't forget my plates and my club!
+17|Did you know my name, Ankylosaurus, means stiff lizard? That's because my armor is as hard as a shell!
+24|Correct! It's a Parasaurolophus. Its name means near crested lizard. Watch it come back to life!
+# parasaurolofus
+0|Hi! I'm Parasaurolophus. I lived 76 million years ago, on plains full of flowers.
+1|Hold down WALK. See the crest on my head? It's hollow, like a trumpet!
+2|I lived in herds. We talked to each other by blowing through our crests: toot, toot!
+3|The leader of the herd is calling us. Listen to her song, then repeat it by tapping the colors in the same order.
+4|Not that one! Listen again.
+5|Perfect! Every Parasaurolophus had its own sound, like a voice.
+6|Oh no! My baby is hiding in the plants. Listen to its call: which bush is it coming from? Tap it.
+7|It's not there. Listen carefully: the sound gets louder when you're close.
+8|You found it! Babies stayed very close to their moms.
+9|A Daspletosaurus! Run! Tap the screen really fast to run on two legs.
+10|Faster! It's getting closer!
+11|We're safe! When I ran, I stood up on two legs, and I was very fast.
+12|Did you know my crest was about three feet long?
+13|Listen to these instruments. Which one sounds like my crest? Tap it.
+14|That one doesn't sound like it. Try another!
+15|Yes! My crest made a deep sound, like a trombone or a giant trumpet.
+16|Now color my page, and don't forget my long crest!
+18|Did you know my name, Parasaurolophus, means near crested lizard? It's because of the long crest on my head!
+25|Correct! It's a Diplodocus. Its name means double beam. Watch it come back to life!
+# diplodocus
+0|Hi! I'm Diplodocus. I lived 150 million years ago, and I was longer than two buses!
+1|Hold down WALK. My tail is super long, and very thin at the tip, like a whip!
+2|My neck was so long that I could eat without moving my feet.
+3|I'm hungry! Look at that tall tree. Drag your finger up or down to move my neck to the leaves.
+4|Almost! Find just the right height for the leaves.
+5|Yummy! I didn't chew. I swallowed the leaves whole.
+6|To help my tummy, I swallowed smooth stones. Drag the round stones to my mouth.
+7|Not that one! Look for smooth, round stones.
+8|Done! The stones in my belly ground up the leaves, like a blender.
+9|An Allosaurus is coming from behind! Tap the button really fast to fill the bar, and I'll crack my tail like a whip!
+10|Faster! The bar is almost full!
+11|Crack! My tail was so loud that it scared predators away.
+12|It's gone! Thanks to my tail, nobody dared to bother me.
+13|Did you know I was about 85 feet long?
+14|Guess: how many school buses in a row are as long as me? Tap the number.
+15|Almost! Look closely at the buses.
+16|Yes! Two buses, one behind the other, are almost as long as me.
+17|Now color my page, and don't forget my super long neck and tail!
+19|Did you know my name, Diplodocus, means double beam? It's because of the little double bones in my tail!
+23|Now find out which animal you'll color next! Swipe your finger to brush away the sand, just like paleontologists do.
+26|Correct! It's a Pteranodon. Its name means wing without teeth. Watch it come back to life!
+# mosasaurio
+0|Hi! I'm Mosasaurus. I lived in the sea, and I wasn't a dinosaur. I was a giant marine reptile!
+1|Hold down SWIM. My tail pushed my super long body, like a shark's.
+2|I was longer than a school bus. I was the king of the seas!
+3|A reef with caves! Tap the glowing gap, and I'll swim right through it.
+4|Tap the glowing gap!
+5|Great job! My eyes could see well underwater.
+6|I breathed air, just like whales do. I'm running out of air! Swipe your finger up to go up and breathe.
+7|Faster, go up!
+8|Ahh, fresh air! Now let's go back down.
+9|A huge fish! Catch it, and draw circles with your finger to help me swallow it little by little.
+10|Keep going around! I had extra teeth on the roof of my mouth to push the food down.
+11|Yum! I could swallow prey whole, like snakes do.
+12|Did you know that my relatives today are lizards and snakes?
+13|Guess: which of these animals is my relative? Tap the right one.
+14|Almost! Look at my scales. I was a reptile.
+15|Yes! My relatives are lizards, like the Komodo dragon.
+16|Now color my page, and don't forget my flippers and my tail!
+17|Thanks for swimming with me! You're a great explorer.
+18|Did you know my name, Mosasaurus, means lizard of the Meuse River? That's because I was found near that river, in Europe!
+22|Now find out which dinosaur you'll color next! Swipe your finger to brush away the sand.
+25|Correct! It's a Pachycephalosaurus. Its name means thick-headed lizard. Watch it come back to life!
+# paquicefalosaurio
+0|Hi! I'm Pachycephalosaurus. Look at my head: it has a super thick helmet made of bone!
+1|Hold down WALK. I lived in the mountains and on the plains, eating leaves and fruit.
+2|The bone on my head was thicker than a big, fat book.
+3|Another Pachycephalosaurus wants to challenge me! Pull your finger back, and let go to charge.
+4|The power has to stop in the green zone! Not too little, and not too much.
+5|I won! My helmet protected me when we bumped and pushed.
+6|Some lizards are hiding in the rocks. Find them and tap them!
+7|Look closely: they look just like the stones.
+8|You found them all! I had very good eyesight.
+9|Watch out, rocks are falling from the mountain! Swipe your finger the way the arrow points to dodge them.
+10|Quick, follow the arrow!
+11|Phew, we're safe! I was quick and nimble on my two legs.
+12|Did you know that scientists still argue about whether we really butted heads?
+13|Guess: what did I use my hard head for? Tap the answer.
+14|Almost! Think again.
+15|Yes! I used it to push others around, and to show off.
+16|Now color my page, and don't forget the spikes on my helmet!
+17|Thanks for playing with me! You're a great explorer.
+18|Did you know my name, Pachycephalosaurus, means thick-headed lizard? Knock, knock! It's solid bone!
+25|Correct! It's an Allosaurus. Its name means different lizard. Watch it come back to life!
+26|I'm hungry! Look at those red berries. Tap them so I can eat them.
+27|Yummy! I ate leaves, fruit, and seeds.
+28|Tap WALK really fast to run at full speed!
+# alosaurio
+0|Hi! I'm Allosaurus, the great hunter of the Jurassic. I lived long before T. rex!
+1|Hold down WALK. I was as long as a bus, and I had teeth like knives.
+2|Look at the little crests over my eyes. They were like bony eyebrows.
+3|Shhh! There's a Stegosaurus eating. Hold down SNEAK only when it isn't looking. If it lifts its head, let go!
+4|Uh-oh, it saw me! Wait until it starts eating again.
+5|I did it! I got close, and it never saw me. Now I'm leaving. Its tail has dangerous spikes!
+6|I found a place full of fossils. Flip the cards and find the matching pairs.
+7|Those don't match! Remember where each one was.
+8|You found all the pairs! My teeth fell out, and new ones grew in.
+9|Another Allosaurus wants my food! Tap when the yellow circle reaches the green ring to bite.
+10|Too soon or too late! Wait until the circle touches the ring.
+11|It's gone! I used my head like an axe to attack.
+12|Did you know they found an Allosaurus with a wound from a Stegosaurus tail?
+13|Guess: how many fingers did I have on each hand? Tap the number.
+14|Almost! Count the fingers on my hand again.
+15|Yes! I had three fingers with big claws. T. rex had only two.
+16|Now color my page, and don't forget my little crests and my claws!
+18|Did you know my name, Allosaurus, means different lizard? That's because my bones were different from other dinosaurs'!
+25|Correct! It's a Carnotaurus. Its name means meat-eating bull. Watch it come back to life!
+26|I'm hungry! There goes a lizard! Run after it, and tap CATCH when you reach it.
+27|Ha ha! So tasty! Allosaurus ate anything it could catch.
+# carnotauro
+0|Hi! I'm Carnotaurus. My name means meat-eating bull. Look at my horns!
+1|Hold down RUN. I lived in what is now Argentina, and I was very fast!
+2|See my tiny arms? They were even smaller than T. rex's!
+3|Let's run! Tap the screen to jump over the logs and rocks.
+4|Oops, I tripped! Tap right before you reach the obstacle.
+5|What a race! My long legs made me one of the fastest dinosaurs.
+6|We found a fossil broken into pieces. Drag each piece into place to put it together.
+7|Look closely at the shape of each piece.
+8|You finished the puzzle! With my fossil, they even found the print of my skin.
+9|Here are three shadows. Drag Carnotaurus to the shadow that matches.
+10|Not that one! Look at the horns and the tail.
+11|Correct! That shadow has my horns.
+12|Did you know my skin had rows of big scales, like buttons?
+13|Guess: what did I have on my head? Tap the answer.
+14|Almost! Take a good look at my head.
+15|Yes! I had two horns, like a bull.
+16|Now color my page, and don't forget my horns and my tiny arms!
+24|Correct! It's a Dilophosaurus. Its name means two-crested lizard. Watch it come back to life!
+# dilofosaurio
+0|Hi! I'm Dilophosaurus. Look at the two crests on my head!
+1|Hold down WALK. I lived near lakes, almost two hundred million years ago.
+2|I was one of the first big hunting dinosaurs.
+3|Nobody knows what color my crests were. You choose the colors by tapping the palette!
+4|Try another color!
+5|I look so pretty! Maybe we used our colorful crests to show off.
+6|Giant dragonflies! Tap them quickly to catch them.
+7|It got away! Tap right on top of the dragonfly.
+8|You caught them! Back then, there were huge insects.
+9|Connect the dots in order, from one to eight, to draw my crests.
+10|Not that one! Find the next number.
+11|You drew it! My name means two-crested lizard.
+12|Did you know that in the movies I spit poison, but in real life I didn't?
+13|Guess: how many crests did I have on my head? Tap the number.
+14|Almost! Count the crests again.
+15|Yes! I had two crests, side by side.
+16|Now color my page, and don't forget my two crests!
+18|Did you know my name, Dilophosaurus, means two-crested lizard? Look at my head!
+25|Correct! It's an Iguanodon. Its name means iguana tooth. Watch it come back to life!
+27|I found my nest! The eggs are cold. Rub each egg with your finger to warm it up, so my babies can hatch.
+28|All my babies hatched! Dinosaurs took loving care of their nests.
+29|Some of them hatched! The others will hatch soon, with a little more warmth.
+30|Giant dragonflies! Tap one, and I'll catch it with my mouth.
+31|Nobody knows what color my crests were. Choose a color for my crests by tapping the palette!
+# gigantosaurio-prueba
+0|Hi! I'm Giganotosaurus. One of the biggest meat-eating dinosaurs that ever lived!
+2|I was as long as a bus, and a little bit longer than T. rex!
+18|Did you know my name, Giganotosaurus, means giant southern lizard? That's because I'm huge, and I lived in the south, in Argentina!
+25|Correct! It's a Plesiosaurus. Its name means near lizard. Watch it come back to life!
+32|Look, my nest! My eggs are about to hatch. Tap each egg several times to help the babies get out! Quick, before time runs out!
+33|Amazing! All my babies hatched! Thank you for helping me.
+34|Great job! Several of my babies hatched. The other eggs will hatch later. You'll be faster next time!
+35|Did you know that dinosaurs laid eggs, just like birds do today? My babies were tiny, but they grew and grew!
+36|My teeth were long and sharp, like knives. And I weighed as much as two elephants put together!
+40|Hold down WALK to make me walk. And if you tap it really fast, I'll run!
+41|I'm so hungry! Look, a tiny dinosaur! Tap WALK really fast to catch it.
+42|Yummy! I've got my energy back.
+43|Tap ROAR any time you want, and you'll hear me roar!
+44|Watch out! Here comes a Mapusaurus, another giant meat-eater. It wants my territory! Tap PUSH really fast to beat it.
+45|Push harder!
+46|We won! The Mapusaurus ran away.
+47|Look, a Limaysaurus! Let's chase it! Tap WALK really fast to run.
+48|It's getting away! Faster!
+49|We almost caught it! But it went back to its herd. What a fast race!
+50|Whoa! The volcano erupted, and rocks are falling! Tap the arrows to move me and dodge them.
+51|Ouch! That one hit me. Move quickly!
+52|We made it! We dodged all the rocks.
+53|My babies are waiting for me in the nest. Let's go!
+54|It switched lanes! Tap the arrow to follow it.
+55|Almost there! Tap CATCH now!
+56|Oops, it got away! Run again!
