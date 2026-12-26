@@ -621,7 +621,7 @@ $('mute').onclick=()=>{audio();muted=!muted;if(master)master.gain.value=muted?0:
 function start(){audio();newGame();SK=null;DG=null;G.mode='play';$('title').hidden=true;$('end').hidden=true;$('ctrl').hidden=false;$('moveWrap').hidden=false;ctxHide();schedule(0)}
 $('play').onclick=start;
 (function(){const v=$('introV'),ov=$('intro');let gone=false;
-  const toMenu=()=>{if(gone)return;gone=true;try{v.pause()}catch(_){}ov.hidden=true;$('title').hidden=false};toMenu();
+  const toMenu=()=>{if(gone)return;gone=true;try{v.pause()}catch(_){}ov.hidden=true;$('title').hidden=false};
   $('introPlay').onclick=()=>{audio();$('introPlay').hidden=true;v.muted=false;const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(toMenu)})};
   $('introSkip').onclick=()=>{audio();toMenu()};v.addEventListener('ended',()=>setTimeout(toMenu,400));v.addEventListener('error',toMenu)})();$('again').onclick=start;
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
