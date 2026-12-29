@@ -36,5 +36,47 @@
   <button id="again" class="big">🔁 Volver a viajar</button>
   <a class="big alink" href="../">📖 Volver al libro</a>
 </div></div>
+<script>
+/* Edición en inglés: ?lang=en */
+if (/[?&]lang=en/.test(location.search)) {
+  document.documentElement.lang = 'en'; document.title = 'Portal to the Age of Dinosaurs';
+  window.PORTAL_TEXT = {
+    sub: ['Welcome to the world of the dinosaurs! You have traveled 66 million years into the past. Look all around you.',
+      'Look at those long-necked giants. They are Brachiosaurus, the tallest of them all!',
+      'Triceratops and Stegosaurus are eating plants near you. Can you see them?',
+      'Look up! Pteranodons are flying over your head.',
+      'Shhh! Did you hear that? Here comes Tyrannosaurus rex!',
+      'Something is shining in the sky… Look toward the mountains!',
+      "It's a giant meteor! It's heading straight for Earth.",
+      'The meteor hit! It was so powerful that the ground shook all over the planet.',
+      "That is how the age of the dinosaurs ended… But not all of them disappeared. Today's birds are their grandchildren!",
+      "Let's go to space to see it up close!",
+      "It's an enormous asteroid, bigger than a mountain! And it's heading straight for Earth.",
+      "It's entering the atmosphere… and turning into a gigantic ball of fire!",
+      'It hit the Yucatán Peninsula, in Mexico! The explosion was millions of times stronger than a volcano.',
+      "Now let's go back to the dinosaurs… Hold on tight!"],
+    look: 'Look over there!', loading: 'Loading the dinosaur world…', ready: 'Ready! Choose how you want to travel:',
+    inApp: '⚠️ Copy the link and open it in Chrome (or Safari on iPhone) to use the camera and motion.',
+    floor: 'Move your phone slowly, pointing at the floor', tapFloor: 'Ready! Tap the floor where you want the door',
+    walkIn: 'Walk through the door! (or tap “Go in now”)', camLoading: '⏳ Opening the camera… (the first time takes a little while)',
+    camFail: '❌ The camera could not open. Try “Look around you”.', gyroFail: 'Drag with your finger to look around.',
+    vrFail: '❌ The VR headset could not open.', voice: 'voz-en/', turn: 'Turn your phone sideways to see it bigger'
+  };
+  var h = function (q, t) { var e = document.querySelector(q); if (e) e.innerHTML = t };
+  h('#start h1', '🚪 Portal to the Age of Dinosaurs');
+  h('#start .lead', 'Travel 66 million years into the past: dinosaurs all around you… and the fall of the meteor!');
+  h('#loadT', 'Loading the dinosaur world…');
+  h('#mPortal', '🚪 Magic door<small>With the camera: a door appears in your home. Walk through it!</small>');
+  h('#mPhone', '📱 Look around you<small>Move your phone to see the whole dinosaur world</small>');
+  h('#mCard', '🥽 Cardboard viewer<small>Place your phone sideways inside the viewer</small>');
+  h('#mVR', '🎮 VR headset<small>Meta Quest and other VR headsets</small>');
+  h('#start .tip', '🔊 Turn up the volume. Even better with headphones.');
+  h('#enter', '🚪 Go in now'); h('#skip', '☄️ See the meteor');
+  h('#rotate div', '📱↻<br>Turn your phone sideways<br><small>and place it inside the viewer</small>');
+  h('#endT', 'The dinosaurs disappeared 66 million years ago… but their grandchildren are still here: birds!');
+  h('#again', '🔁 Travel again');
+  var bk = document.querySelector('#end .alink'); if (bk) bk.remove();
+}
+</script>
 <script type="module" src="portal.js"></script>
 </body></html>
